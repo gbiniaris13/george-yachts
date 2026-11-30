@@ -511,10 +511,13 @@ export default function VideoSection() {
                 The full charter form lives at the foot of this same page
                 (#contact), so the second act of the hero is now a straight
                 line to it: no route change, no new page, the visitor lands
-                on the fields themselves. */}
+                on the fields themselves.
+                2026-11-30 (George): back to how it was when the July and
+                August bookings came in. Brief George, to the /inquiry
+                question flow, the door Mead and Hong walked through. */}
             <a
-              href="#contact"
-              data-cursor="Plan"
+              href="/inquiry"
+              data-cursor="Brief"
               className="gy-hero-cta-secondary"
               style={{
                 display: "inline-flex",
@@ -534,7 +537,7 @@ export default function VideoSection() {
                 transition: "color 320ms ease",
               }}
             >
-              Plan Your Week
+              Brief George
             </a>
           </div>
         </div>
