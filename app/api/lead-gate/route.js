@@ -110,6 +110,7 @@ function fmtMetaValue(key, raw) {
     return labels[v] || v;
   }
   if (/georgeyachts\.com\//.test(v)) return v; // yacht links keep their hyphens
+  if (/[€$\d]/.test(v)) return v; // budgets, ages and dates keep their hyphens (2026-11-30)
   return v.replace(/-/g, " ").replace(/^[a-z]/, (c) => c.toUpperCase());
 }
 
@@ -304,7 +305,7 @@ export async function POST(request) {
       if (!m[k]) return "";
       const raw = metaText(m[k]).trim();
       if (LABELS[k]?.[raw]) return LABELS[k][raw];
-      if (["style", "notes", "guests", "yacht_of_interest"].includes(k)) return raw;
+      if (["style", "notes", "guests", "yacht_of_interest", "budget"].includes(k)) return raw;
       return fmtMetaValue(k, raw).replace(/&lt;/g, "<");
     };
     const when = [show("when"), show("duration")].filter(Boolean).join(", ");

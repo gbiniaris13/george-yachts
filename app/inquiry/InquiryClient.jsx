@@ -38,6 +38,34 @@ const GOLD = "#DAA110";
 // asks if visitor came from a yacht page), duration (broker infers
 // from "when"). Kept the six Boss-confirmed fields:
 //   1. When · 2. Who · 3. Where · 4. What excites · 5. Budget · 6. Special
+const BUDGET_BANDS = [
+  { key: "0-30", lo: 0, hi: 30, label: "Up to €30,000" },
+  { key: "30-40", lo: 30, hi: 40, label: "€30,000 - €40,000" },
+  { key: "40-50", lo: 40, hi: 50, label: "€40,000 - €50,000" },
+  { key: "50-60", lo: 50, hi: 60, label: "€50,000 - €60,000" },
+  { key: "60-70", lo: 60, hi: 70, label: "€60,000 - €70,000" },
+  { key: "70-80", lo: 70, hi: 80, label: "€70,000 - €80,000" },
+  { key: "80-90", lo: 80, hi: 90, label: "€80,000 - €90,000" },
+  { key: "90-100", lo: 90, hi: 100, label: "€90,000 - €100,000" },
+  { key: "100+", lo: 100, hi: null, label: "€100,000+" },
+];
+const eur = (k) => `€${k},000`;
+// The tapped steps as one readable line: touching steps merge into one
+// range, separate ones are listed apart.
+function budgetRange(keys) {
+  const picked = BUDGET_BANDS.filter((b) => Array.isArray(keys) && keys.includes(b.key));
+  if (!picked.length) return "";
+  const runs = [];
+  for (const b of picked) {
+    const last = runs[runs.length - 1];
+    if (last && last.hi === b.lo) last.hi = b.hi;
+    else runs.push({ lo: b.lo, hi: b.hi });
+  }
+  return runs
+    .map((r) => (r.hi === null ? `${eur(r.lo)}+` : r.lo === 0 ? `Up to ${eur(r.hi)}` : `${eur(r.lo)} - ${eur(r.hi)}`))
+    .join(" or ");
+}
+
 const STEPS = [
   {
     key: "when",
@@ -78,18 +106,25 @@ const STEPS = [
     type: "text",
     placeholder: "e.g. quiet, scenic, unhurried",
   },
+  // 2026-11-30 (George): the budget is required, in steps of EUR 10,000,
+  // and the guest may tap more than one step to show a range (80, 90 and
+  // 100 reads as EUR 70,000 to 100,000). Requests that arrived with a
+  // budget booked about four times as often as those without.
   {
     key: "budget",
-    label: "What's the comfortable weekly budget?",
-    type: "choice",
-    options: [
-      { value: "under-30k",  label: "Under €30,000 / week" },
-      { value: "30-60k",     label: "€30,000 - €60,000" },
-      { value: "60-120k",    label: "€60,000 - €120,000" },
-      { value: "120k-plus",  label: "€120,000+" },
-      { value: "smaller-yacht", label: "A smaller yacht, and I want the weekly figure" },
-      { value: "discuss",    label: "I'd rather discuss with George" },
+    label: "What's your weekly budget, all in?",
+    type: "multi",
+    required: true,
+    // George 30/11: say what all in means, beautifully, for someone who
+    // has never chartered: MYBA, VAT, the APA and what it covers.
+    note: [
+      "All in means the whole week in one figure: the charter fee for the yacht and her crew, VAT, and the APA.",
+      "The APA, the Advance Provisioning Allowance, covers your food and drinks, fuel, and marina and port fees. The captain spends it at cost, with receipts, and whatever is left comes back to you. It works much like all-inclusive.",
+      "Every charter is written on a MYBA contract, the standard of the yachting world. The crew gratuity sits outside, at your discretion.",
+      "Tap one or more ranges.",
     ],
+    requiredMessage: "Tap at least one range, so I can bring you the right yachts.",
+    options: BUDGET_BANDS.map((b) => ({ value: b.key, label: b.label })),
   },
   {
     key: "occasion",
@@ -214,7 +249,7 @@ export default function InquiryClient() {
   const advance = () => {
     const v = answers[step.key];
     if (step.required && (!v || !String(v).trim())) {
-      setError("This one is required to send the inquiry.");
+      setError(step.requiredMessage || "This one is required to send the inquiry.");
       return;
     }
     // 2026-11-02: the same rule as every other request form (lib/requiredContact).
@@ -261,7 +296,7 @@ export default function InquiryClient() {
             guests: answers.guests || null,
             when: answers.when || null,
             duration: answers.duration || null,
-            budget: answers.budget || null,
+            budget: budgetRange(answers.budget) ? `${budgetRange(answers.budget)} a week, all in` : null,
             style: answers.style || null,
             // 2026-11-05 (form sweep): Q6 was asked and never sent.
             occasion: answers.occasion || null,
@@ -411,9 +446,26 @@ export default function InquiryClient() {
           Question {idx + 1} / {TOTAL}
         </p>
         <h1 style={question}>{step.label}</h1>
-        {step.required && (
+        {Array.isArray(step.note) ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "0 0 18px", maxWidth: 560 }}>
+            {step.note.map((line, i) => (
+              <p
+                key={i}
+                style={{
+                  fontFamily: "var(--gy-font-ui)",
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                  margin: 0,
+                  color: i === step.note.length - 1 ? GOLD : "rgba(248,245,240,0.72)",
+                }}
+              >
+                {line}
+              </p>
+            ))}
+          </div>
+        ) : (step.note || step.required) && (
           <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: 12, color: "rgba(248,245,240,0.6)", margin: "0 0 18px", lineHeight: 1.5 }}>
-            {REQUIRED_NOTE}
+            {step.note || REQUIRED_NOTE}
           </p>
         )}
 
@@ -445,6 +497,40 @@ export default function InquiryClient() {
                   {opt.label}
                 </button>
               ))}
+            </div>
+          )}
+
+          {step.type === "multi" && (
+            <div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
+                {step.options.map((opt) => {
+                  const picked = Array.isArray(answers[step.key]) && answers[step.key].includes(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={picked}
+                      onClick={() => {
+                        const cur = Array.isArray(answers[step.key]) ? answers[step.key] : [];
+                        const next = picked ? cur.filter((x) => x !== opt.value) : [...cur, opt.value];
+                        setValue(next.length ? next : "");
+                      }}
+                      style={{
+                        ...choiceBtn,
+                        textAlign: "center",
+                        borderColor: picked ? GOLD : "rgba(218, 161, 16,0.22)",
+                        color: picked ? GOLD : "#F8F5F0",
+                        background: picked ? "rgba(218, 161, 16,0.08)" : choiceBtn.background,
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p aria-live="polite" style={{ fontFamily: "var(--gy-font-ui)", fontSize: 13, color: GOLD, margin: "16px 0 0", minHeight: 20 }}>
+                {budgetRange(answers[step.key]) ? `Your range: ${budgetRange(answers[step.key])} a week, all in` : ""}
+              </p>
             </div>
           )}
 
