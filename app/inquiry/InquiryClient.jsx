@@ -39,7 +39,7 @@ const GOLD = "#DAA110";
 // from "when"). Kept the six Boss-confirmed fields:
 //   1. When · 2. Who · 3. Where · 4. What excites · 5. Budget · 6. Special
 const BUDGET_BANDS = [
-  { key: "0-30", lo: 0, hi: 30, label: "Up to €30,000" },
+  { key: "20-30", lo: 20, hi: 30, label: "€20,000 - €30,000" },
   { key: "30-40", lo: 30, hi: 40, label: "€30,000 - €40,000" },
   { key: "40-50", lo: 40, hi: 50, label: "€40,000 - €50,000" },
   { key: "50-60", lo: 50, hi: 60, label: "€50,000 - €60,000" },
