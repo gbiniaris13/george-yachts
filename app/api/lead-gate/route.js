@@ -142,6 +142,38 @@ function renderMetaTable(meta = {}) {
     </table>`;
 }
 
+// 2026-11-30: the visitor context lines, the same reading as
+// /api/contact (contextLines). Everything is type-checked and clipped.
+function visitorLines(ctx) {
+  if (!ctx || typeof ctx !== "object") return [];
+  const lines = [];
+  const visit = Array.isArray(ctx.yachts_this_visit) ? ctx.yachts_this_visit.filter((v) => typeof v === "string") : [];
+  const history = Array.isArray(ctx.yachts_history) ? ctx.yachts_history.filter((v) => typeof v === "string") : [];
+  const seen = [...new Set([...visit, ...history])].slice(0, 8).map((v) => v.slice(0, 60));
+  if (seen.length) lines.push(`Viewed: ${seen.join(", ")}`);
+  if (Number.isFinite(ctx.session_minutes) && ctx.session_minutes > 0 && ctx.session_minutes < 600) {
+    lines.push(`${ctx.session_minutes} min on site this visit`);
+  }
+  if (typeof ctx.arrived_from === "string" && ctx.arrived_from && !ctx.arrived_from.includes("georgeyachts.com")) {
+    lines.push(`Arrived from: ${ctx.arrived_from.slice(0, 120)}`);
+  }
+  if (typeof ctx.landing_page === "string" && ctx.landing_page.startsWith("/")) {
+    lines.push(`Landed on: ${ctx.landing_page.slice(0, 120)}`);
+  }
+  if (ctx.attribution && typeof ctx.attribution === "object") {
+    const a = ctx.attribution;
+    const bits = [];
+    for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "ref"]) {
+      if (typeof a[k] === "string" && a[k]) bits.push(`${k}=${a[k].slice(0, 60)}`);
+    }
+    for (const k of ["gclid", "fbclid", "msclkid", "li_fat_id"]) {
+      if (typeof a[k] === "string" && a[k]) bits.push(`${k}: yes`);
+    }
+    if (bits.length) lines.push(`Source tags: ${bits.join(", ")}`);
+  }
+  return lines;
+}
+
 export async function POST(request) {
   // Rate-limit — same bar as the newsletter signup (light abuse shield)
   const rl = checkRateLimit(request, { max: 6, windowMs: 60000 });
@@ -171,7 +203,15 @@ export async function POST(request) {
     phone = "",
     company = "",
     meta = {},
+    visitor_context = null,
   } = body;
+
+  // 2026-11-30 (George): where the visitor came from travels with the
+  // brief, as it has on the contact form since 23/8 and 28/10: arrival
+  // source (ChatGPT, Google), landing page, tags, yachts seen, minutes.
+  // Client-supplied, so type-checked and clipped. Same reading as
+  // /api/contact contextLines.
+  const ctxLines = visitorLines(visitor_context);
 
   if (!email || !email.includes("@")) {
     return NextResponse.json(
@@ -209,6 +249,7 @@ export async function POST(request) {
     company ? `🏢 ${company}` : null,
     ``,
     fmtMeta(meta),
+    ctxLines.length ? `👁 ${ctxLines.join(" · ")}` : null,
     ``,
     `🕐 ${when}`,
   ]
@@ -245,6 +286,7 @@ export async function POST(request) {
                   ${phone ? `<p style="margin:0 0 4px;color:#0D1B2A;font-size:14px;"><span style="opacity:0.6;">Phone:</span> <a href="tel:${phone}" style="color:#DAA110;text-decoration:none;">${phone}</a></p>` : ""}
                   ${company ? `<p style="margin:0 0 4px;color:#0D1B2A;font-size:14px;"><span style="opacity:0.6;">Company:</span> ${company}</p>` : ""}
                   ${renderMetaTable(meta)}
+                  ${ctxLines.length ? `<p style="margin:18px 0 6px;color:#0D1B2A;font-size:9px;letter-spacing:0.32em;text-transform:uppercase;font-weight:600;">Visitor context</p><p style="margin:0;color:#0D1B2A;font-size:14px;line-height:1.6;white-space:pre-line;">${ctxLines.join("\n").replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>` : ""}
                   <hr style="border:none;border-top:1px solid rgba(13,27,42,0.1);margin:24px 0 14px;" />
                   <p style="margin:0;color:#0D1B2A;opacity:0.55;font-size:11px;letter-spacing:0.04em;">
                     <strong style="font-weight:600;">Source:</strong> ${source}  &nbsp;·&nbsp;
@@ -335,6 +377,7 @@ export async function POST(request) {
               message: brief.filter((l) => !l.startsWith("When:")).join(" · "),
               yachtName: show("yacht_of_interest") || undefined,
               source: "inquiry_question_flow",
+              visitor_context: visitor_context && typeof visitor_context === "object" ? visitor_context : undefined,
             }),
             signal: AbortSignal.timeout(4000),
           })

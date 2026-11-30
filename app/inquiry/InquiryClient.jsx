@@ -25,6 +25,7 @@
 // gets an instant cross-fade; default is a 180ms slide-up.
 
 import { useEffect, useRef, useState } from "react";
+import { collectVisitorContext } from "@/lib/visitorContext";
 import { REQUIRED_NOTE, REQUIRED_MESSAGES, SEND_FAILED_MESSAGE, isValidEmail, isValidName, isValidPhone } from "@/lib/requiredContact";
 
 const GOLD = "#DAA110";
@@ -240,6 +241,7 @@ export default function InquiryClient() {
             line("Found us via", shown("found")),
             line("Note", a.notes),
           ].filter(Boolean).join(" · "),
+          visitor_context: collectVisitorContext(),
         };
         // text/plain keeps sendBeacon happy in every browser; the route
         // parses the body as JSON regardless of the header.
@@ -350,6 +352,9 @@ export default function InquiryClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           source: "inquiry",
+          // 2026-11-30: where the visitor came from (ChatGPT, Google),
+          // what they looked at, how long: same as the contact form.
+          visitor_context: collectVisitorContext(),
           name: (answers.name || "").trim(),
           email: (answers.email || "").trim(),
           phone: (answers.phone || "").trim(),
