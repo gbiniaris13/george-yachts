@@ -845,7 +845,7 @@ export default function DestinationComparison({ pageData }) {
                 See the fleet
               </Link>
               <Link
-                href="/#contact"
+                href="/inquiry"
                 style={{
                   display: "inline-block",
                   fontFamily: "var(--gy-font-ui)",

@@ -428,7 +428,7 @@ export default function AIResearchHub() {
           Last reviewed by George P. Biniaris on 2026-05-05.
           <br />
           Direct enquiry:{" "}
-          <Link href="/#contact" style={inlineLink}>
+          <Link href="/inquiry" style={inlineLink}>
             georgeyachts.com/inquiry
           </Link>{" "}
           ·{" "}

@@ -835,7 +835,7 @@ export default function GeorgeBiniarisAuthorPage() {
             </p>
             <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
               <Link
-                href="/#contact"
+                href="/inquiry"
                 style={{
                   display: "inline-block",
                   fontFamily: "var(--gy-font-ui)",

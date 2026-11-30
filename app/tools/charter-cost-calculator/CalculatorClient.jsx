@@ -293,7 +293,7 @@ export default function CalculatorClient() {
         </p>
 
         <Link
-          href="/#contact"
+          href="/inquiry"
           style={{ display: "block", fontFamily: "var(--gy-font-ui)", fontSize: 11, letterSpacing: "0.32em", textTransform: "uppercase", fontWeight: 700, padding: "14px 22px", background: GOLD, color: NAVY, textDecoration: "none", textAlign: "center" }}
         >
           Ask George for the exact quote

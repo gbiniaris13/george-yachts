@@ -562,7 +562,7 @@ export default function GlossaryTerm({ termData }) {
                 See the fleet
               </Link>
               <Link
-                href="/#contact"
+                href="/inquiry"
                 style={{
                   display: "inline-block",
                   fontFamily: "var(--gy-font-ui)",

@@ -30,7 +30,7 @@ const DELAY_MS = 1800;
 const VISIBLE_MS = 18000;
 const FADE_MS = 600;
 
-const SUPPRESSED = ["/admin", "/partner-portal", "/privacy/delete", "/api/", "/#contact"];
+const SUPPRESSED = ["/admin", "/partner-portal", "/privacy/delete", "/api/", "/inquiry"];
 
 function isForbesReferrer() {
   if (typeof window === "undefined") return false;

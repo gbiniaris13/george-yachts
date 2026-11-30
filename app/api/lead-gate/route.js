@@ -284,6 +284,62 @@ export async function POST(request) {
       link: "/dashboard/contacts",
     }).catch(() => {});
   }
+
+  // 2026-11-30 (George): the /inquiry question flow is the door again for
+  // every "Brief George". It now walks the same road as the contact form:
+  // the guest gets the welcome email with the brief mirrored back, and a
+  // Helm request opens by itself. Both best-effort, capped, and after the
+  // lead has already reached George above.
+  if (source === "inquiry") {
+    const m = meta && typeof meta === "object" ? meta : {};
+    // The guest's own words stay exactly as typed; the tapped answers read
+    // as the labels the question flow showed them.
+    const LABELS = {
+      budget: { "under-30k": "Under €30,000 a week", "30-60k": "€30,000 - €60,000", "60-120k": "€60,000 - €120,000", "120k-plus": "€120,000+", "smaller-yacht": "A smaller yacht, weekly figure wanted", discuss: "To discuss with George" },
+      region: { cyclades: "Cyclades", ionian: "Ionian", saronic: "Saronic Gulf", mix: "A mix, George to recommend" },
+      occasion: { none: "Just a wonderful week", anniversary: "Anniversary", birthday: "Birthday", honeymoon: "Honeymoon", family: "Family reunion", corporate: "Corporate or private group", other: "Other" },
+      when: { flexible: "Flexible" },
+    };
+    const show = (k) => {
+      if (!m[k]) return "";
+      const raw = metaText(m[k]).trim();
+      if (LABELS[k]?.[raw]) return LABELS[k][raw];
+      if (["style", "notes", "guests", "yacht_of_interest"].includes(k)) return raw;
+      return fmtMetaValue(k, raw).replace(/&lt;/g, "<");
+    };
+    const when = [show("when"), show("duration")].filter(Boolean).join(", ");
+    const brief = [
+      show("guests") ? `Guests: ${show("guests")}` : null,
+      when ? `When: ${when}` : null,
+      show("region") ? `Waters: ${show("region")}` : null,
+      show("budget") ? `Weekly budget: ${show("budget")}` : null,
+      show("style") ? `In three words: ${show("style")}` : null,
+      show("occasion") ? `Occasion: ${show("occasion")}` : null,
+      show("yacht_of_interest") ? `Yacht of interest: ${show("yacht_of_interest")}` : null,
+      show("notes") ? `Your note: ${show("notes")}` : null,
+    ].filter(Boolean);
+    const crmSecret = process.env.NEWSLETTER_PROXY_SECRET;
+    await Promise.allSettled([
+      (async () => {
+        const { emailClient } = await import("@/lib/notifyGeorge");
+        await emailClient({ to: email, name, brief });
+      })(),
+      crmSecret
+        ? fetch("https://gy-command.vercel.app/api/hooks/website-inquiry", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${crmSecret}` },
+            body: JSON.stringify({
+              name, email, phone,
+              dates: when,
+              message: brief.filter((l) => !l.startsWith("When:")).join(" · "),
+              yachtName: show("yacht_of_interest") || undefined,
+              source: "inquiry_question_flow",
+            }),
+            signal: AbortSignal.timeout(4000),
+          })
+        : Promise.resolve(),
+    ]);
+  }
   return NextResponse.json({ ok: true });
 }
 

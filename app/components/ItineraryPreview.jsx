@@ -325,7 +325,7 @@ export default function ItineraryPreview() {
                 }}
               >
                 <Link
-                  href="/#contact"
+                  href="/inquiry"
                   className="gy-link-editorial"
                   data-cursor="Brief"
                 >

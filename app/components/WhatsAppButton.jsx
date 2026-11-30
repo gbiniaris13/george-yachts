@@ -122,7 +122,7 @@ export default function WhatsAppButton() {
   // lib/whatsappStatus.js when the account is restored.
   const buildHref = (msg) =>
     WHATSAPP_DOWN
-      ? "/#contact"
+      ? "/inquiry"
       : `https://api.whatsapp.com/send/?phone=${WA_NUMBER}&text=${encodeURIComponent(msg)}`;
 
   return (

@@ -965,7 +965,7 @@ export default async function IslandPage({ params }) {
                 {island.cta}
               </Link>
               <Link
-                href="/#contact"
+                href="/inquiry"
                 style={{
                   display: "inline-block",
                   fontFamily: "var(--gy-font-ui)",

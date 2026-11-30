@@ -672,7 +672,7 @@ export default function CredentialsPage() {
             twenty-four hours.
           </p>
           <Link
-            href="/#contact"
+            href="/inquiry"
             className="gy-shimmer-cta"
             style={{
               display: "inline-flex",

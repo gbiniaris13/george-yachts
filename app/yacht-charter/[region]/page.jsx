@@ -550,7 +550,7 @@ export default async function RegionPage({ params }) {
               {data.queries.map((q) => (
                 <Link
                   key={q}
-                  href="/#contact"
+                  href="/inquiry"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -604,7 +604,7 @@ export default async function RegionPage({ params }) {
             }}
           >
             <Link
-              href="/#contact"
+              href="/inquiry"
               className="gy-shimmer-cta"
               style={{
                 display: "inline-flex",

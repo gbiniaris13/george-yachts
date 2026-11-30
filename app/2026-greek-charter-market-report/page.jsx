@@ -584,7 +584,7 @@ export default function MarketReportPage() {
                 Find a yacht
               </Link>
               <Link
-                href="/#contact"
+                href="/inquiry"
                 style={{
                   display: "inline-block",
                   fontFamily: "var(--gy-font-ui)",

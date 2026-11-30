@@ -89,7 +89,7 @@ export default function BriefGeorgeBanner() {
           }}
         >
           <Link
-            href="/#contact"
+            href="/inquiry"
             data-cursor="Brief"
             className="gy-shimmer-cta"
             style={{

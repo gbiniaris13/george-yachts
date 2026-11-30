@@ -116,7 +116,7 @@ const NAV_SECTIONS = [
   },
 ];
 
-const BRIEF_GEORGE = { label: "Brief George", href: "/#contact" };
+const BRIEF_GEORGE = { label: "Brief George", href: "/inquiry" };
 
 // Shared text style for every nav label — Switzer 11 px ALL CAPS
 // 0.15em tracking per Boss spec.

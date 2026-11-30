@@ -465,7 +465,7 @@ export default async function ClusterPage({ params }) {
               Brief George - reply within 24h →
             </Link>
             <Link
-              href="/#contact"
+              href="/inquiry"
               style={{
                 display: "inline-block",
                 fontFamily: "var(--gy-font-ui)",

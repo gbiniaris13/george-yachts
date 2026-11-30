@@ -289,7 +289,7 @@ export default function ContactPage() {
                   </li>
                   <li>
                     <a
-                      href="/#contact"
+                      href="/inquiry"
                       className="hover:text-[#DAA110] transition"
                     >
                       Start a charter inquiry →

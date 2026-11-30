@@ -393,7 +393,7 @@ export default async function DestinationPage({ params }) {
               Browse the Fleet →
             </Link>
             <Link
-              href="/#contact"
+              href="/inquiry"
               className="gy-dest-cta__secondary"
               data-cursor="Brief"
             >

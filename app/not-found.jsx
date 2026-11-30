@@ -122,7 +122,7 @@ export default function NotFound() {
             title="Read the ten stops"
           />
           <ExitCard
-            href="/#contact"
+            href="/inquiry"
             eyebrow="The brief"
             title="Brief George directly"
             primary
