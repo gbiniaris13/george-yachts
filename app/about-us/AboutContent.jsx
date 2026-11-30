@@ -304,7 +304,7 @@ export default function AboutContent() {
               {/* IYBA Badge under photo, official logo, link to iyba.org
                   per legal directive §3 backlink-required clause. */}
               <a
-                href="https://iyba.org"
+                href="https://iyba.org/member-directory?filter_keyword=George+Yachts"
                 target="_blank"
                 rel="noopener noreferrer"
                 title="International Yacht Brokers Association"
@@ -322,7 +322,7 @@ export default function AboutContent() {
               <p className="about-george__eyebrow">Managing Broker</p>
               <h2 className="about-george__name">George P. Biniaris</h2>
               <p className="about-george__role">
-                Managing Broker &middot; <a href="https://iyba.org" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>IYBA Member</a>
+                Managing Broker &middot; <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>IYBA Member</a>
               </p>
               <div className="about-george__line" />
               {/* 2026-08-22 — the Helm edition's portrait of George, on his
@@ -677,7 +677,7 @@ export default function AboutContent() {
           <p className="about-credentials__eyebrow">Credentials</p>
           <div className="about-credentials__grid">
             {[
-              { title: "IYBA Member", desc: "International Yacht Brokers Association" },
+              { title: "IYBA Member", desc: "International Yacht Brokers Association, since August 2025" },
               { title: "MYBA Contracts", desc: "Industry-standard charter agreements" },
               { title: "US Registered", desc: "George Yachts Brokerage House LLC" },
               { title: "Greek Expertise", desc: "Cyclades \u00b7 Ionian \u00b7 Saronic" },

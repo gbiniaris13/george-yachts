@@ -39,6 +39,7 @@ import { CHARTER_INDEX_2026 } from "@/lib/charterIndex2026";
 import { RETIRED_SLUGS } from "@/lib/retiredSlugs";
 import { RETIRED_YACHT_SLUGS } from "@/lib/retiredYachts";
 import { walkthroughDescription } from "@/lib/walkthroughDescription";
+import { IYBA_MEMBERSHIP } from "@/lib/iybaMembership";
 
 // Next's sitemap serializer prints video fields raw, so anything that can
 // carry an ampersand or an angle bracket is escaped before it gets there.
@@ -199,7 +200,9 @@ const staticRoutes = [
   // Phase 4 / D1 (luxury rebuild, 2026-05-05) — credentials editorial
   // page consolidating Forbes / IYBA / MYBA-standard / Wyoming-Athens
   // dual residency. UHNW pre-deposit verification surface.
-  { path: "/credentials", priority: 0.85, changeFrequency: "monthly" },
+  // 2026-11-30: the IYBA certificate is published on this page; declare it
+  // in the image sitemap so it is indexed with the page.
+  { path: "/credentials", priority: 0.85, changeFrequency: "monthly", images: [IYBA_MEMBERSHIP.certificateImageUrl] },
 
   // Team members
   { path: "/team/george-biniaris", priority: 0.6, changeFrequency: "monthly" },
@@ -247,6 +250,7 @@ export default async function sitemap() {
     lastModified: stampOf(`${route.path}`, LAST_REFRESH.STATIC),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
+    ...(route.images ? { images: route.images } : {}),
   }));
 
   let blogEntries = [];

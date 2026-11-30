@@ -441,7 +441,7 @@ export default async function CrewedCharterPage() {
           <p style={bodyStyle}>
             George Yachts Brokerage House is a boutique brokerage working
             exclusively in Greek waters: an{" "}
-            <a href="https://iyba.org" target="_blank" rel="noopener noreferrer" style={goldLink}>IYBA member</a>,
+            <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={goldLink}>IYBA member</a>,
             MYBA-standard contracts, featured in Forbes in May 2026. One broker,
             not a call centre: you speak with{" "}
             <Link href="/about-us" style={goldLink}>George P. Biniaris</Link>{" "}

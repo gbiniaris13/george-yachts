@@ -121,7 +121,7 @@ export default function PressStrip() {
           {/* Slot 2, IYBA Charter Active Member (official logo, link
               to iyba.org per backlink-required clause) */}
           <a
-            href="https://iyba.org"
+            href="https://iyba.org/member-directory?filter_keyword=George+Yachts"
             target="_blank"
             rel="noopener noreferrer"
             title="International Yacht Brokers Association"

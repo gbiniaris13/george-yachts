@@ -27,6 +27,7 @@ import { titleField } from "@/lib/seoTitle";
 
 import PageBreadcrumb from "@/app/components/PageBreadcrumb";
 import RelatedPages from "@/app/components/seo/RelatedPages";
+import { IYBA_MEMBERSHIP, IYBA_DIRECTORY_URL, LLC_FILING } from "@/lib/iybaMembership";
 export const metadata = {
   // 2026-08-06 (job 7) — the old title, "Credentials: Forbes, IYBA, MYBA",
   // answered "who are you" for a page whose incoming query is "how do I check
@@ -118,7 +119,7 @@ const VERIFY_FAQ = {
       name: "What legal entity signs a Greek yacht charter agreement?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Ask for the registered entity, its jurisdiction and its registration number, then check that jurisdiction's public register. A trading name is not a company, and you want to know who you would be suing and in which country. George Yachts Brokerage House LLC is registered in Wyoming, in the United States, and operates from Athens.",
+        text: `Ask for the registered entity, its jurisdiction and its registration number, then check that jurisdiction's public register. A trading name is not a company, and you want to know who you would be suing and in which country. George Yachts Brokerage House LLC is registered in Wyoming, in the United States (filing ID ${LLC_FILING.filingId}, formed ${LLC_FILING.formedLabel}), and operates from Kifisia, Athens.`,
       },
     },
     // 2026-09-04 (US first): the registers by name, for the AI assistants
@@ -128,7 +129,7 @@ const VERIFY_FAQ = {
       name: "Where are the IYBA directory and the MYBA register, and is George Yachts listed?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "The IYBA member directory is public at iyba.org/member-directory and lists every current member of the International Yacht Brokers Association; George Yachts Brokerage House is listed. The MYBA members register at myba-association.com/en/myba-members.cfm can be searched by keyword and shows each member company's representative and individual members; George Yachts writes its charters on the MYBA Charter Agreement and is not a MYBA member company. The Wyoming Secretary of State business filing search shows the status of George Yachts Brokerage House LLC, the company you contract with.",
+        text: `The IYBA member directory is public at iyba.org/member-directory and lists every current member of the International Yacht Brokers Association. George Yachts is listed there as George P. Biniaris, George Yachts Brokerage House LLC, Charter Member - Active, member number ${IYBA_MEMBERSHIP.memberNumber}, a member since ${IYBA_MEMBERSHIP.sinceLabel}; the search ${IYBA_DIRECTORY_URL} shows the listing with no login, and the IYBA Certificate of Membership is published at ${IYBA_MEMBERSHIP.certificatePdfUrl}. The MYBA members register at myba-association.com/en/myba-members.cfm can be searched by keyword and shows each member company's representative and individual members; George Yachts writes its charters on the MYBA Charter Agreement and is not a MYBA member company. The Wyoming Secretary of State business filing search shows the status of George Yachts Brokerage House LLC, filing ID ${LLC_FILING.filingId}.`,
       },
     },
   ],
@@ -199,7 +200,7 @@ export default function CredentialsPage() {
             UHNW guests verify before they deposit. So do their family offices,
             their lawyers, and their advisers. Here is the documentary trail -
             independent journalism, professional broker membership, contract
-            framework, and the legal entity that signs your agreement.
+            framework, and the legal entity behind this house.
           </p>
         </section>
 
@@ -351,7 +352,7 @@ export default function CredentialsPage() {
                 className="gy-display-md"
                 style={{ margin: "10px 0 24px", maxWidth: "20ch" }}
               >
-                IYBA Charter Active&nbsp;Member.
+                IYBA Charter Member since August&nbsp;2025.
               </h2>
               <p
                 style={{
@@ -363,12 +364,50 @@ export default function CredentialsPage() {
                   maxWidth: "60ch",
                 }}
               >
-                The International Yacht Brokers Association is the global
-                professional body for charter and sales brokers. Charter Active
-                Members are vetted on professional conduct, bonding, and
-                experience. Membership is a continuous standard, not a one-time
-                certificate.
+                George P. Biniaris and George Yachts Brokerage House LLC are
+                listed by the International Yacht Brokers Association as{" "}
+                {IYBA_MEMBERSHIP.className}, member number{" "}
+                {IYBA_MEMBERSHIP.memberNumber}. The membership began on{" "}
+                {IYBA_MEMBERSHIP.sinceLabel}, was renewed on{" "}
+                {IYBA_MEMBERSHIP.renewedLabel} and runs to{" "}
+                {IYBA_MEMBERSHIP.validToLabel}.
               </p>
+              <p
+                style={{
+                  fontFamily: "var(--gy-font-ui)",
+                  fontSize: 15,
+                  lineHeight: 1.7,
+                  color: "rgba(248,245,240,0.88)",
+                  fontWeight: 300,
+                  maxWidth: "60ch",
+                  margin: "16px 0 0",
+                }}
+              >
+                The IYBA was established in 1987, as the Florida Yacht Brokers
+                Association, and holds its members to a published code of
+                ethics. Its member directory is public: no login is needed to
+                see our listing.
+              </p>
+              <dl
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "max-content 1fr",
+                  gap: "8px 20px",
+                  margin: "24px 0 0",
+                  fontFamily: "var(--gy-font-ui)",
+                  fontSize: 14,
+                  lineHeight: 1.6,
+                  color: "rgba(248,245,240,0.82)",
+                  maxWidth: "56ch",
+                }}
+              >
+                <dt style={{ color: "#DAA110" }}>August 2025</dt>
+                <dd style={{ margin: 0 }}>George P. Biniaris joins the IYBA as a Charter Member</dd>
+                <dt style={{ color: "#DAA110" }}>February 2026</dt>
+                <dd style={{ margin: 0 }}>George Yachts Brokerage House LLC is formed in Wyoming</dd>
+                <dt style={{ color: "#DAA110" }}>August 2026</dt>
+                <dd style={{ margin: 0 }}>IYBA membership renewed, current to August 2027</dd>
+              </dl>
               <p
                 style={{
                   fontFamily: "var(--gy-font-ui)",
@@ -381,63 +420,79 @@ export default function CredentialsPage() {
                   maxWidth: "56ch",
                 }}
               >
-                Why it matters: when a deposit is being wired, you want a
-                broker the industry's professional body will publicly stand
-                behind.
+                Why it matters: before a deposit is wired, you can check this
+                yourself in a minute, on the association's own site.
               </p>
-              <a
-                href="https://iyba.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="gy-link-editorial"
-                style={{ marginTop: 32, display: "inline-block" }}
-                data-cursor="Verify"
-              >
-                Verify on iyba.org →
-              </a>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 32px", marginTop: 32 }}>
+                <a
+                  href={IYBA_DIRECTORY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="gy-link-editorial"
+                  style={{ display: "inline-block" }}
+                  data-cursor="Verify"
+                >
+                  See our listing on iyba.org →
+                </a>
+                <a
+                  href={IYBA_MEMBERSHIP.certificatePdfPath}
+                  target="_blank"
+                  rel="noopener"
+                  className="gy-link-editorial"
+                  style={{ display: "inline-block" }}
+                >
+                  Certificate of Membership (PDF) →
+                </a>
+              </div>
             </div>
             <div
-              className="gy-col-image-narrow"
+              className="gy-col-image"
               style={{
                 gridColumn: undefined,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                padding: "clamp(32px, 5vw, 56px)",
+                padding: "clamp(16px, 2.5vw, 32px)",
                 background:
                   "linear-gradient(135deg, rgba(218, 161, 16,0.05) 0%, rgba(13,27,42,0.6) 100%)",
                 border: "1px solid rgba(218, 161, 16,0.18)",
               }}
             >
               <a
-                href="https://iyba.org"
+                href={IYBA_MEMBERSHIP.certificatePdfPath}
                 target="_blank"
-                rel="noopener noreferrer"
-                title="International Yacht Brokers Association"
+                rel="noopener"
+                title="IYBA Certificate of Membership, George P. Biniaris, George Yachts Brokerage House LLC"
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
                   gap: 18,
                   textDecoration: "none",
+                  width: "100%",
                 }}
               >
-                <Image
-                  src="/images/iyba-official-white.png"
-                  alt="IYBA - International Yacht Brokers Association"
-                  width={240}
-                  height={56}
-                  style={{ height: "auto", width: 240 }}
-                />
-                <span
-                  className="gy-eyebrow-sm"
-                  style={{
-                    color: "rgba(248,245,240,0.66)",
-                    letterSpacing: "0.32em",
-                  }}
-                >
-                  Charter Active Member
-                </span>
+                <figure style={{ margin: 0, width: "100%" }}>
+                  <Image
+                    src={IYBA_MEMBERSHIP.certificateImagePath}
+                    alt="IYBA Certificate of Membership presented to George P. Biniaris, George Yachts Brokerage House LLC, Charter Member - Active, start date 1 August 2025, signed by the IYBA President"
+                    width={1600}
+                    height={1131}
+                    sizes="(max-width: 900px) 92vw, 640px"
+                    style={{ width: "100%", height: "auto", display: "block" }}
+                  />
+                  <figcaption
+                    className="gy-eyebrow-sm"
+                    style={{
+                      color: "rgba(248,245,240,0.66)",
+                      letterSpacing: "0.2em",
+                      marginTop: 14,
+                      textAlign: "center",
+                    }}
+                  >
+                    Certificate of Membership · No. {IYBA_MEMBERSHIP.memberNumber}
+                  </figcaption>
+                </figure>
               </a>
             </div>
           </div>
@@ -571,30 +626,26 @@ export default function CredentialsPage() {
                       fontWeight: 300,
                     }}
                   >
-                    Wyoming, United States - registered LLC. Charter agreements
-                    are written and signed under U.S. company law, giving
-                    non-Greek guests the legal recourse they expect from a
-                    U.S. counterparty.
+                    A U.S. company (Wyoming LLC), formed on{" "}
+                    {LLC_FILING.formedLabel}. George P. Biniaris had been an
+                    IYBA Charter Member since {IYBA_MEMBERSHIP.sinceMonth}.
                   </p>
-                  <address
+                  <p
                     style={{
-                      fontStyle: "normal",
                       fontFamily: "var(--gy-font-ui)",
                       fontSize: 13,
                       lineHeight: 1.6,
                       color: "rgba(248,245,240,0.85)",
                       letterSpacing: "0.02em",
-                      marginTop: 18,
+                      margin: "18px 0 0",
                       paddingTop: 16,
                       borderTop: "1px solid rgba(218, 161, 16,0.25)",
-                      maxWidth: "32ch",
+                      maxWidth: "36ch",
                     }}
                   >
-                    George Yachts Brokerage House LLC<br />
-                    30 N Gould St, STE R<br />
-                    Sheridan, WY 82801<br />
-                    United States
-                  </address>
+                    Wyoming Secretary of State<br />
+                    Filing ID {LLC_FILING.filingId}
+                  </p>
                 </div>
 
                 <div>
@@ -625,11 +676,29 @@ export default function CredentialsPage() {
                       fontWeight: 300,
                     }}
                   >
-                    Boots on the ground in the Greek charter network. The
-                    brokers who write your contract are the same people who
-                    walk the docks at Flisvos and Vouliagmeni weekly through
-                    the season. Local fluency, not a referral chain.
+                    Boots on the ground in Athens, close to the yachts. George
+                    walks the docks at Flisvos and Vouliagmeni through the
+                    season and places every charter himself. Local fluency, not
+                    a referral chain.
                   </p>
+                  <address
+                    style={{
+                      fontStyle: "normal",
+                      fontFamily: "var(--gy-font-ui)",
+                      fontSize: 13,
+                      lineHeight: 1.6,
+                      color: "rgba(248,245,240,0.85)",
+                      letterSpacing: "0.02em",
+                      marginTop: 18,
+                      paddingTop: 16,
+                      borderTop: "1px solid rgba(218, 161, 16,0.25)",
+                      maxWidth: "32ch",
+                    }}
+                  >
+                    Charilaou Trikoupi 190A<br />
+                    Kifisia 14564, Athens<br />
+                    Greece
+                  </address>
                 </div>
               </div>
 
@@ -825,8 +894,8 @@ export default function CredentialsPage() {
               {[
                 {
                   name: "IYBA member directory",
-                  href: "https://iyba.org/member-directory",
-                  how: "An open list of every current member of the International Yacht Brokers Association. Search the company name; if it is not there, it is not a member. George Yachts Brokerage House is listed.",
+                  href: IYBA_DIRECTORY_URL,
+                  how: `An open list of every current member of the International Yacht Brokers Association, no login needed. Search the company name; if it is not there, it is not a member. This link opens the search for George Yachts: George P. Biniaris, George Yachts Brokerage House LLC, Charter.`,
                 },
                 {
                   name: "MYBA members register",
@@ -836,7 +905,7 @@ export default function CredentialsPage() {
                 {
                   name: "Wyoming Secretary of State, business filings",
                   href: "https://wyobiz.wyo.gov/Business/FilingSearch.aspx",
-                  how: "The public register for George Yachts Brokerage House LLC, the Wyoming company you contract with. Search the name to see the filing status.",
+                  how: `The public register for George Yachts Brokerage House LLC, the Wyoming company behind this house. Search the name, or the filing ID ${LLC_FILING.filingId}, to see the filing status.`,
                 },
               ].map((r) => (
                 <li key={r.href} style={{ fontFamily: "var(--gy-font-ui)", fontSize: 15, lineHeight: 1.7, color: "rgba(248,245,240,0.82)" }}>

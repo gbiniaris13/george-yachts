@@ -30,6 +30,7 @@ import { RETIRED_SLUGS } from "@/lib/retiredSlugs";
 import { JOURNAL_CLUSTERS } from "@/lib/journal-clusters";
 import { ISLANDS } from "@/lib/islands";
 import { NextResponse } from "next/server";
+import { IYBA_MEMBERSHIP_SENTENCE, LLC_FILING } from "@/lib/iybaMembership";
 
 export const revalidate = 3600;
 
@@ -106,9 +107,9 @@ export async function GET() {
 - Legal name: George Yachts Brokerage House LLC
 - Trade name: George Yachts
 - Managing Broker: George P. Biniaris
-- HQ: Athens, Greece
-- Registered: Sheridan, WY, USA (LLC)
-- Member: International Yacht Brokers Association (IYBA)
+- HQ: Charilaou Trikoupi 190A, Kifisia 14564, Athens, Greece
+- Registered: U.S. company (Wyoming LLC), filing ID ${LLC_FILING.filingId}, formed ${LLC_FILING.formedLabel}
+- Member: International Yacht Brokers Association (IYBA). ${IYBA_MEMBERSHIP_SENTENCE}
 - Contract standard: MYBA-standard charter contracts
 - Specialty: Crewed motor yacht, sailing yacht, catamaran charters in Greek waters
 - Cruising regions: Cyclades, Ionian, Saronic

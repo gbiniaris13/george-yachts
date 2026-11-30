@@ -429,7 +429,7 @@ export default async function CharterFleetPage() {
       <section className="fleet-trust">
         <div className="fleet-trust__eyebrow">Trusted Brokerage</div>
         <div className="fleet-trust__badges">
-          <a href="https://iyba.org" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>IYBA Member</a>
+          <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "none" }}>IYBA Member</a>
           <span className="fleet-trust__dot">&middot;</span>
           <span>MYBA Contracts</span>
           <span className="fleet-trust__dot">&middot;</span>

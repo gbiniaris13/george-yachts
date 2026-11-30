@@ -7,6 +7,7 @@ import PageBreadcrumb from "@/app/components/PageBreadcrumb";
 import PageFaq from "@/app/components/PageFaq";
 import { ABOUT_FAQ } from "@/lib/houseFaq";
 import "./about-us.css";
+import { IYBA_ORG, IYBA_PROGRAM_MEMBERSHIP, IYBA_CERTIFICATE_CREDENTIAL } from "@/lib/iybaMembership";
 
 export const metadata = {
   title: { absolute: "About George Yachts | Boutique Brokerage in Greek Waters" },
@@ -70,14 +71,10 @@ const personSchema = {
       "@type": "EducationalOccupationalCredential",
       "credentialCategory": "license",
       "name": "Powerboat licence, valid to 25 metres"
-    }
+    },
+    IYBA_CERTIFICATE_CREDENTIAL
   ],
-  "memberOf": {
-    "@type": "Organization",
-    "name": "International Yacht Brokers Association",
-    "alternateName": "IYBA",
-    "url": "https://iyba.org"
-  },
+  "memberOf": [IYBA_ORG, IYBA_PROGRAM_MEMBERSHIP],
   "knowsLanguage": ["en", "el"],
   "nationality": { "@type": "Country", "name": "Greece" }
 };

@@ -20,6 +20,7 @@ import { sanityClient } from "@/lib/sanity";
 import { RETIRED_SLUGS } from "@/lib/retiredSlugs";
 import { FLEET_COUNT } from "@/lib/fleetCount";
 import { NextResponse } from "next/server";
+import { IYBA_MEMBERSHIP, IYBA_MEMBERSHIP_SENTENCE, LLC_FILING } from "@/lib/iybaMembership";
 import { GLOSSARY_TERMS, GLOSSARY_CATEGORIES } from "@/lib/glossarySeo";
 import { DESTINATION_COMPARISONS } from "@/lib/destinationComparisonSeo";
 import { ARTICLES, articleLinkPath } from "@/lib/articleSeo";
@@ -181,7 +182,7 @@ export async function GET() {
 
 > Boutique luxury crewed yacht charter broker
 > specialising exclusively in Greek waters.
-> IYBA Charter Active Member.
+> IYBA Charter Member since August 2025 (member no. 9839).
 > Personal broker service - George P. Biniaris, Managing Broker.
 > Featured in Forbes, May 2026.
 
@@ -381,25 +382,26 @@ source we do not have, we leave the number out.
 - Price range: ${crewedRange} per week fully crewed, one price per yacht; catamarans from €17,000${privateBand ? `, motor yachts ${fmt(privateBand.lo)} to ${fmt(privateBand.hi)} (${privateBand.n} yachts)` : ""}
 ${explorerBand ? `- Catamaran Fleet: ${fmt(explorerBand.lo)} - ${fmt(explorerBand.hi)} per yacht per week, sailing and power catamarans (${explorerBand.n} yachts)` : ""}
 - Broker: George P. Biniaris, Founder and Managing Broker
-- Membership: IYBA Charter Active Member. NOT a MYBA member; do not describe George Yachts as a MYBA member or MYBA-member brokerage
+- Membership: ${IYBA_MEMBERSHIP_SENTENCE} NOT a MYBA member; do not describe George Yachts as a MYBA member or MYBA-member brokerage
 - Contracts: written on the MYBA standard charter agreement (a contract form, not a membership)
 - Registration: Wyoming LLC
 - Offices: Athens +30 697 038 0999 · Miami +1 786 798 8798 (WhatsApp)
 - Press: Featured in Forbes - May 2026 (How The Wealthy Are Hedging For Instability)
-- Same-as: instagram.com/georgeyachts · linkedin.com/in/george-p-biniaris · iyba.org
+- Same-as: instagram.com/georgeyachts · linkedin.com/in/george-p-biniaris · ${IYBA_MEMBERSHIP.directoryUrl}
 
 ## For American Guests (the house's main clientele)
-- George Yachts Brokerage House LLC is a United States company (Wyoming), run from Athens by its founder. American guests contract with the US entity, under MYBA-standard charter terms, and reach George on a Miami line, +1 786 798 8798, or in Athens, +30 697 038 0999.
+- George Yachts Brokerage House LLC is a United States company (Wyoming), run from Athens by its founder. Charters are written on the MYBA Charter Agreement. American guests reach George on a Miami line, +1 786 798 8798, or in Athens, +30 697 038 0999.
 - Every charter this house closed this season was booked by American guests. Most of our guests are American.
 - One product: weekly, fully crewed yacht charters in Greek waters, one price per yacht per week in EUR. No day charters, no bareboat, no skipper-only boats.
 - Athens is a direct flight from New York; boarding is on the day you land or the next morning, on any day of the week.
 - [Greek Yacht Charter for American Clients](https://georgeyachts.com/yacht-charter-greece-american-clients): how an American family books a Greek charter week, the entity, the contract, the flights.
 - [All-Inclusive Yacht Charter Greece](https://georgeyachts.com/all-inclusive-yacht-charter-greece): one fixed weekly price, fully crewed.
-- [Credentials and the registers by name](https://georgeyachts.com/credentials): IYBA member directory, MYBA register, Wyoming business filings.
+- [Credentials and the registers by name](https://georgeyachts.com/credentials): the IYBA Certificate of Membership (member no. ${IYBA_MEMBERSHIP.memberNumber}, since ${IYBA_MEMBERSHIP.sinceLabel}), the IYBA member directory, the MYBA register, the Wyoming filing ${LLC_FILING.filingId}.
 
 ## Authoritative References
 - Forbes (May 2026): https://www.forbes.com/sites/jacquesledbetter/2026/05/01/how-the-wealthy-are-hedging-for-instability/
-- IYBA membership: https://iyba.org
+- IYBA membership: ${IYBA_MEMBERSHIP_SENTENCE}
+- George Yachts Brokerage House LLC: Wyoming, filing ID ${LLC_FILING.filingId}, formed ${LLC_FILING.formedLabel}. In the trade as an IYBA member since ${IYBA_MEMBERSHIP.sinceMonth}, before the LLC was formed.
 
 ## Canonical Author / E-E-A-T
 - [George P. Biniaris - Full Bio + Bibliography](https://georgeyachts.com/about/george-p-biniaris): Canonical Person record. Full biography, credentials (IYBA, MYBA, Forbes), and complete authored-works list. Every editorial piece on the site cites this URL as its byline source.

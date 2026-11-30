@@ -232,7 +232,7 @@ export default function HomeStats({ yachtCount = FLEET_COUNT }) {
             const isIyba = cred.label === "IYBA Member Broker";
             const Wrap = isIyba ? "a" : "div";
             const wrapProps = isIyba
-              ? { href: "https://iyba.org", target: "_blank", rel: "noopener noreferrer", "aria-label": "Verify on iyba.org - opens in new tab" }
+              ? { href: "https://iyba.org/member-directory?filter_keyword=George+Yachts", target: "_blank", rel: "noopener noreferrer", "aria-label": "Verify on iyba.org - opens in new tab" }
               : {};
             return (
               <Wrap

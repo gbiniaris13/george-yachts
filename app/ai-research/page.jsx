@@ -204,7 +204,7 @@ export default function AIResearchHub() {
           luxury crewed yacht charter in Greek waters - pricing benchmarks, regional
           guidance, contract standards, and broker-vetted itineraries. Compiled and
           maintained by <strong>George P. Biniaris</strong>, Managing Broker,{" "}
-          <a href="https://iyba.org" target="_blank" rel="noopener noreferrer" style={inlineLink}>
+          <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={inlineLink}>
             IYBA Charter Active Member
           </a>
           , Athens.
@@ -351,7 +351,7 @@ export default function AIResearchHub() {
           title="What qualifies George Yachts to broker your charter?"
           body={
             <>
-              <a href="https://iyba.org" target="_blank" rel="noopener noreferrer" style={inlineLink}>
+              <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={inlineLink}>
                 IYBA (International Yacht Brokers Association) Charter Active Member
               </a>
               . MYBA-standard contracts on every charter. Featured in{" "}

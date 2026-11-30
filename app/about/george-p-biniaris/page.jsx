@@ -26,6 +26,7 @@ import { DESTINATION_COMPARISONS } from "@/lib/destinationComparisonSeo";
 import { GLOSSARY_TERMS } from "@/lib/glossarySeo";
 import { SITE_UPDATED } from "@/lib/contentFreshness";
 import Footer from "@/app/components/Footer";
+import { IYBA_ORG, IYBA_PROGRAM_MEMBERSHIP, IYBA_CERTIFICATE_CREDENTIAL } from "@/lib/iybaMembership";
 
 const GOLD = "#DAA110";
 const NAVY = "#0D1B2A";
@@ -97,7 +98,7 @@ const CREDENTIALS = [
   },
   {
     label: "Member",
-    detail: "IYBA Charter Active Member - the global brokerage standards body",
+    detail: "IYBA Charter Member since August 2025, member no. 9839",
   },
   {
     label: "Contract framework",
@@ -222,6 +223,7 @@ function PersonJsonLd() {
     // prose, as typed nodes. Skipper and powerboat licences, never
     // "captain"; the degree names the awarding university.
     hasCredential: [
+      IYBA_CERTIFICATE_CREDENTIAL,
       {
         "@type": "EducationalOccupationalCredential",
         name: "Sailing skipper licence",
@@ -274,12 +276,7 @@ function PersonJsonLd() {
         addressCountry: "GR",
       },
     },
-    memberOf: {
-      "@type": "Organization",
-      name: "International Yacht Brokers Association",
-      alternateName: "IYBA",
-      url: "https://iyba.org",
-    },
+    memberOf: [IYBA_ORG, IYBA_PROGRAM_MEMBERSHIP],
     hasOccupation: {
       "@type": "Occupation",
       name: "Yacht Charter Broker",

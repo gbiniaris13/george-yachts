@@ -166,7 +166,7 @@ export default function PrivateFleetClient({ yachts, lowestPrice = 30000, highes
           <div style={{ textAlign: "center", flex: 1, minWidth: 250 }}>
             <h3 style={{ fontFamily: "var(--gy-font-editorial)", fontSize: "1.5rem", color: "#F8F5F0", marginBottom: 8 }}>Your Broker: George</h3>
             <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: 11, color: "#DAA110", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 16 }}>
-              Managing Broker · <a href="https://iyba.org" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>IYBA Member</a>
+              Managing Broker · <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>IYBA Member</a>
             </p>
             <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: 14, color: "rgba(248, 245, 240,0.4)", lineHeight: 1.8, fontStyle: "italic" }}>
               "One broker. One relationship. One standard."

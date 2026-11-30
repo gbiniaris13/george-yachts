@@ -33,6 +33,7 @@ import { isSailingFleet } from "@/lib/fleetTiers";
 import { sendTelegram } from "@/lib/telegram";
 import { telegramSafe } from "@/lib/requiredContact";
 import { FLEET_COUNT } from "@/lib/fleetCount";
+import { IYBA_MEMBERSHIP_SENTENCE } from "@/lib/iybaMembership";
 import { sanityClient } from "@/lib/sanity";
 import { kvIncr, kvExpire, kvLpush, kvLtrim } from "@/lib/kv";
 
@@ -46,7 +47,7 @@ You help visitors explore yacht charter options in Greek waters.
 
 WHO IS GEORGE:
 - George P. Biniaris is the Managing Broker of George Yachts Brokerage House.
-- He is an IYBA Member.
+- He is an IYBA Member: ${IYBA_MEMBERSHIP_SENTENCE} If a visitor asks whether this is verifiable, give them that public link and the /credentials page.
 - He works hands-on with charter clients and central agents across Greek waters.
 
 YOUR KNOWLEDGE:

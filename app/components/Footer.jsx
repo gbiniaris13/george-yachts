@@ -480,7 +480,7 @@ const Footer = () => {
             {/* IYBA - official logo, link to iyba.org per legal directive
                 §3 backlink-required clause. */}
             <a
-              href="https://iyba.org"
+              href="https://iyba.org/member-directory?filter_keyword=George+Yachts"
               target="_blank"
               rel="noopener noreferrer"
               title="International Yacht Brokers Association"
