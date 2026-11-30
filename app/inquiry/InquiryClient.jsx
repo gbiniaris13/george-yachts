@@ -194,6 +194,71 @@ export default function InquiryClient() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const inputRef = useRef(null);
+
+  // 2026-11-30 (George): the question flow gets the rescue net the contact
+  // form has had since 23/8. If the visitor leaves (closes the tab,
+  // switches app) after typing a reachable email or phone and before
+  // sending, the answers so far go to /api/contact/partial: George gets
+  // the [Unfinished Brief] email and Telegram, once per session, deduped
+  // for 24 hours on the server. Never fires after a sent brief.
+  const answersRef = useRef(answers);
+  answersRef.current = answers;
+  const finishedRef = useRef(false);
+  finishedRef.current = done || submitting;
+  useEffect(() => {
+    const rescue = () => {
+      try {
+        if (finishedRef.current) return;
+        if (sessionStorage.getItem("gy_partial_sent")) return;
+        const a = answersRef.current || {};
+        const email = String(a.email || "").trim();
+        const phone = String(a.phone || "").trim();
+        const reachable =
+          /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || phone.replace(/\D/g, "").length >= 7;
+        if (!reachable) return;
+        const line = (k, v) => (v ? `${k}: ${v}` : null);
+        // The tapped answers read as the labels the visitor saw.
+        const shown = (key) => {
+          const v = a[key];
+          const opt = STEPS.find((s) => s.key === key)?.options?.find((o) => o.value === v);
+          return opt ? opt.label : v;
+        };
+        const range = budgetRange(a.budget);
+        const data = {
+          name: String(a.name || "").trim(),
+          email,
+          phone,
+          guests: a.guests || "",
+          budget: range ? `${range} a week, all in` : "",
+          timing: shown("when") || "",
+          message: [
+            "Question flow (/inquiry), left before sending.",
+            line("Waters", shown("region")),
+            line("In three words", a.style),
+            line("Occasion", shown("occasion")),
+            line("Yacht of interest", a.yacht_of_interest),
+            line("Found us via", shown("found")),
+            line("Note", a.notes),
+          ].filter(Boolean).join(" · "),
+        };
+        // text/plain keeps sendBeacon happy in every browser; the route
+        // parses the body as JSON regardless of the header.
+        const blob = new Blob([JSON.stringify(data)], { type: "text/plain;charset=UTF-8" });
+        if (navigator.sendBeacon && navigator.sendBeacon("/api/contact/partial", blob)) {
+          sessionStorage.setItem("gy_partial_sent", "1");
+        }
+      } catch {}
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") rescue();
+    };
+    window.addEventListener("pagehide", rescue);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", rescue);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
   // Roberto 2026-05-02 — yacht options for the new "yacht_of_interest"
   // step. Populated once on mount from /api/fleet so the visitor
   // sees real yacht names (forces inventory exposure even when they
