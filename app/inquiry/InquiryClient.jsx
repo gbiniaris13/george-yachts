@@ -178,6 +178,18 @@ const STEPS = [
       { value: "Somewhere else", label: "Somewhere else" },
     ],
   },
+  // 2026-12-01 (George): first charter, or chartered before. Optional:
+  // the visitor can tap Skip, and nothing on the server asks for it.
+  {
+    key: "charter_history",
+    label: "Have you chartered a yacht before?",
+    type: "choice",
+    skippable: true,
+    options: [
+      { value: "first", label: "This will be our first charter" },
+      { value: "before", label: "Yes, we have chartered before" },
+    ],
+  },
   {
     key: "notes",
     label: "Anything else we should know?",
@@ -187,6 +199,9 @@ const STEPS = [
 ];
 
 const TOTAL = STEPS.length;
+
+// How the charter-history answer reads for George and in the Helm.
+const CHARTER_HISTORY = { first: "First yacht charter", before: "Has chartered before" };
 
 export default function InquiryClient() {
   const [idx, setIdx] = useState(0);
@@ -239,6 +254,7 @@ export default function InquiryClient() {
             line("Occasion", shown("occasion")),
             line("Yacht of interest", a.yacht_of_interest),
             line("Found us via", shown("found")),
+            line("Charter experience", CHARTER_HISTORY[a.charter_history]),
             line("Note", a.notes),
           ].filter(Boolean).join(" · "),
           visitor_context: collectVisitorContext(),
@@ -371,6 +387,7 @@ export default function InquiryClient() {
             // 2026-11-05 (form sweep): Q6 was asked and never sent.
             occasion: answers.occasion || null,
             found: answers.found || null,
+            charter_history: CHARTER_HISTORY[answers.charter_history] || null,
             notes: answers.notes || null,
           },
         }),
@@ -716,6 +733,20 @@ export default function InquiryClient() {
           >
             ← Back
           </button>
+
+          {/* 2026-12-01: an optional choice question can be passed by. */}
+          {step.type === "choice" && step.skippable && (
+            <button
+              onClick={() => {
+                setAnswers((a) => ({ ...a, [step.key]: "" }));
+                advance();
+              }}
+              disabled={submitting}
+              style={navBtn}
+            >
+              Skip →
+            </button>
+          )}
 
           {step.type !== "choice" && (
             <button onClick={advance} disabled={submitting} style={ctaPrimary}>

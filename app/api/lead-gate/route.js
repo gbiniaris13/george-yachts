@@ -84,6 +84,8 @@ const META_LABELS = {
   // 2026-11-19: where the visitor says they found the house (asked on
   // /inquiry, known on /instagram), and what brought them to the page.
   found: "Found the house via",
+  // 2026-12-01: optional, asked on /inquiry.
+  charter_history: "Charter experience",
   notes: "Notes",
   utm_source: "Arrived from",
   utm_medium: "Through",
@@ -347,7 +349,7 @@ export async function POST(request) {
       if (!m[k]) return "";
       const raw = metaText(m[k]).trim();
       if (LABELS[k]?.[raw]) return LABELS[k][raw];
-      if (["style", "notes", "guests", "yacht_of_interest", "budget"].includes(k)) return raw;
+      if (["style", "notes", "guests", "yacht_of_interest", "budget", "charter_history"].includes(k)) return raw;
       return fmtMetaValue(k, raw).replace(/&lt;/g, "<");
     };
     const when = [show("when"), show("duration")].filter(Boolean).join(", ");
@@ -358,6 +360,7 @@ export async function POST(request) {
       show("budget") ? `Weekly budget: ${show("budget")}` : null,
       show("style") ? `In three words: ${show("style")}` : null,
       show("occasion") ? `Occasion: ${show("occasion")}` : null,
+      show("charter_history") ? `Charter experience: ${show("charter_history")}` : null,
       show("yacht_of_interest") ? `Yacht of interest: ${show("yacht_of_interest")}` : null,
       show("notes") ? `Your note: ${show("notes")}` : null,
     ].filter(Boolean);
