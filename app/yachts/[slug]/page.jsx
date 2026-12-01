@@ -1,7 +1,7 @@
 import { yachtSeoTitle } from "@/lib/yachtSeoTitles";
 import { yachtSubject } from "@/lib/yachtQuestions";
 import { headlineAwardShort, awardsFor, awardLine } from "@/lib/yachtAwards";
-import { sanityClient } from '@/lib/sanity';
+import { sanityClient, sanityFreshClient } from '@/lib/sanity';
 import { notFound } from 'next/navigation';
 import YachtPageContent from './YachtPageContent';
 import BreadcrumbSchema from '@/app/components/BreadcrumbSchema';
@@ -37,19 +37,17 @@ export async function generateStaticParams() {
 // Generate metadata for SEO
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  let yacht;
-  try {
-    yacht = await sanityClient.fetch(
-      `*[_type == "yacht" && slug.current == $slug][0]{
+  // 2026-12-01 — a failed fetch is no longer read as "not found". The
+  // client already retries four times; if Sanity is still unreachable the
+  // error propagates, so a build stops instead of baking "Yacht Not Found"
+  // into a live page, and an hourly ISR refresh keeps the last good page.
+  // An empty CDN answer is checked once against the API itself.
+  const META_QUERY = `*[_type == "yacht" && slug.current == $slug][0]{
         name, subtitle, length, sleeps, cabins, crew, weeklyRatePrice, cruisingRegion,
         "imageUrl": images[0].asset->url
-      }`,
-      { slug }
-    );
-  } catch (err) {
-    console.error(`yachts/[slug] generateMetadata fetch failed for ${slug}:`, err);
-    yacht = null;
-  }
+      }`;
+  let yacht = await sanityClient.fetch(META_QUERY, { slug });
+  if (!yacht) yacht = await sanityFreshClient.fetch(META_QUERY, { slug });
 
   if (!yacht) return { title: 'Yacht Not Found' };
 
@@ -468,15 +466,17 @@ function YachtSchema({ yacht, imageUrl, slug }) {
 export default async function YachtPage({ params }) {
   const { slug } = await params;
 
-  // 2026-05-12 — Sanity outage resilience. A Sanity hiccup during
-  // page render would otherwise crash with HTTP 500. Wrap in
-  // try/catch and treat a fetch error as 'yacht not found' so we
-  // route through notFound() → the cinematic 404 instead of a
-  // user-facing crash. Sanity outages are rare but real.
-  let yacht;
-  try {
-    yacht = await sanityClient.fetch(
-    `*[_type == "yacht" && slug.current == $slug][0]{
+  // 2026-05-12 — a Sanity error used to be caught here and turned into
+  // notFound(), to show the cinematic 404 instead of a crash.
+  // 2026-12-01 — reversed, because a 404 is not a harmless fallback: at
+  // build time it is baked into the deploy, so a yacht that exists goes
+  // live as "not found" for up to an hour (seen on a local build with
+  // P/CAT Crazy Horse). Now the client's four retries run, and if Sanity
+  // is still unreachable the error propagates: a build stops before
+  // anything wrong can be promoted, and an ISR refresh keeps serving the
+  // last good page. Only a real answer of "no such yacht", confirmed
+  // against the API without the CDN, leads to notFound().
+  const YACHT_PAGE_QUERY = `*[_type == "yacht" && slug.current == $slug][0]{
       _id,
       name,
       subtitle,
@@ -569,13 +569,9 @@ export default async function YachtPage({ params }) {
         "url": asset->url,
         "alt": alt
       }
-    }`,
-      { slug }
-    );
-  } catch (err) {
-    console.error(`yacht/[slug] fetch error for ${slug}:`, err);
-    yacht = null;
-  }
+    }`;
+  let yacht = await sanityClient.fetch(YACHT_PAGE_QUERY, { slug });
+  if (!yacht) yacht = await sanityFreshClient.fetch(YACHT_PAGE_QUERY, { slug });
 
   if (!yacht) {
     notFound();
