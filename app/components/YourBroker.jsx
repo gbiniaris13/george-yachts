@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FLEET_COUNT } from "@/lib/fleetCount";
 import Image from "next/image";
 import { useI18n } from "@/lib/i18n/I18nProvider";
@@ -132,13 +132,65 @@ export default function YourBroker() {
             letterSpacing: "0.15em",
             color: "rgba(248, 245, 240,0.35)",
             textTransform: "uppercase",
-            marginBottom: "32px",
+            marginBottom: "22px",
           }}>
             {/* each part stays whole; a line may break only between them */}
             {t('broker.title').split(' · ').map((part, i) => (
-              <span key={i} style={{ whiteSpace: "nowrap" }}>{i ? " · " : ""}{part}</span>
+              // the separator sits outside the unbreakable part, so the
+              // line can break at its spaces; with it inside, the whole
+              // title became one unbreakable run that could not fit beside
+              // the portrait and dropped below it, leaving a gap
+              <React.Fragment key={i}>{i ? " · " : ""}<span style={{ whiteSpace: "nowrap" }}>{part}</span></React.Fragment>
             ))}
           </p>
+
+          {/* 2026-12-01, George: the credentials moved up from the foot of
+              the section into the space under his name, beside the
+              portrait, so the opening reads as a full card. */}
+          {/* 2026-08-30, George: the homepage bio is now the SAME text as
+              The Edition's broker page - ancestral first, the wheel second,
+              the Mykonos decade third, then the credentials with the gold
+              diamonds. One change only, forced by
+              scripts/checkCredentialClaims.mjs: the Edition's "A former
+              captain" opener is a claim this site never makes - he holds a
+              skipper's licence - so here it reads "Years with a wheel in
+              hand". */}
+          <div className="your-broker-creds" style={{ marginBottom: "26px" }}>
+            {[
+              <>
+                {t('broker.credDegree')},{" "}
+                <a href="https://www.londonmet.ac.uk/" target="_blank" rel="noopener noreferrer" style={credLink}>London Metropolitan University</a>
+                {" & "}
+                <a href="https://www.bca.edu.gr/" target="_blank" rel="noopener noreferrer" style={credLink}>Business College of Athens</a>
+              </>,
+              <>
+                <a href={IYBA_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" style={credLink}>{t('broker.credIyba')}</a>
+                {" · International Yacht Brokers Association"}
+              </>,
+              <>
+                {t('broker.credMyba')}{" · Mediterranean Yacht Brokers Association"}
+              </>,
+              <>
+                <a href="https://seap.army.gr/" target="_blank" rel="noopener noreferrer" style={credLink}>{t('broker.credArmy')}</a>
+                {" · "}{t('broker.credRank')}
+              </>,
+            ].map((c, k) => (
+              <p key={k} style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12.5px", lineHeight: 1.6, color: "rgba(248,245,240,0.55)", margin: "0 0 8px" }}>
+                <span style={{ color: "#DAA110", marginRight: 10 }}>◆</span>{c}
+              </p>
+            ))}
+            <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12.5px", lineHeight: 1.6, margin: 0 }}>
+              <span style={{ color: "#DAA110", marginRight: 10 }}>◆</span>
+              <a
+                href="https://www.forbes.com/sites/jacquesledbetter/2026/05/01/how-the-wealthy-are-hedging-for-instability/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "rgba(248,245,240,0.85)", textDecoration: "none", borderBottom: "1px solid rgba(218,161,16,0.4)" }}
+              >
+                {t('broker.cred3')}
+              </a>
+            </p>
+          </div>
 
           <div className="your-broker-divider" style={{
             width: "40px", height: "1px", marginBottom: "32px",
@@ -230,50 +282,6 @@ export default function YourBroker() {
             </p>
           </div>
 
-          {/* 2026-08-30, George: the homepage bio is now the SAME text as
-              The Edition's broker page - ancestral first, the wheel second,
-              the Mykonos decade third, then the credentials with the gold
-              diamonds. One change only, forced by
-              scripts/checkCredentialClaims.mjs: the Edition's "A former
-              captain" opener is a claim this site never makes - he holds a
-              skipper's licence - so here it reads "Years with a wheel in
-              hand". */}
-          <div style={{ display: "flow-root", borderTop: "1px solid rgba(218,161,16,0.4)", paddingTop: "18px", marginBottom: "40px" }}>
-            {[
-              <>
-                {t('broker.credDegree')},{" "}
-                <a href="https://www.londonmet.ac.uk/" target="_blank" rel="noopener noreferrer" style={credLink}>London Metropolitan University</a>
-                {" & "}
-                <a href="https://www.bca.edu.gr/" target="_blank" rel="noopener noreferrer" style={credLink}>Business College of Athens</a>
-              </>,
-              <>
-                <a href={IYBA_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" style={credLink}>{t('broker.credIyba')}</a>
-                {" · International Yacht Brokers Association"}
-              </>,
-              <>
-                {t('broker.credMyba')}{" · Mediterranean Yacht Brokers Association"}
-              </>,
-              <>
-                <a href="https://seap.army.gr/" target="_blank" rel="noopener noreferrer" style={credLink}>{t('broker.credArmy')}</a>
-                {" · "}{t('broker.credRank')}
-              </>,
-            ].map((c, k) => (
-              <p key={k} style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12.5px", lineHeight: 1.6, color: "rgba(248,245,240,0.55)", margin: "0 0 8px" }}>
-                <span style={{ color: "#DAA110", marginRight: 10 }}>◆</span>{c}
-              </p>
-            ))}
-            <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12.5px", lineHeight: 1.6, margin: 0 }}>
-              <span style={{ color: "#DAA110", marginRight: 10 }}>◆</span>
-              <a
-                href="https://www.forbes.com/sites/jacquesledbetter/2026/05/01/how-the-wealthy-are-hedging-for-instability/"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "rgba(248,245,240,0.85)", textDecoration: "none", borderBottom: "1px solid rgba(218,161,16,0.4)" }}
-              >
-                {t('broker.cred3')}
-              </a>
-            </p>
-          </div>
 
           <a
             href="https://calendly.com/george-georgeyachts/30min"
