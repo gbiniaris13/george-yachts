@@ -41,6 +41,7 @@ import {
   rankLabel,
 } from "@/lib/yachtAwards";
 import { sanityImg, sanityImgSrcSet } from "@/lib/sanity-image";
+import { byPriceAsc } from "@/lib/pricing";
 
 /**
  * Sanity holds length as free text and it is not consistent: "20,36 m / 67
@@ -111,6 +112,7 @@ export default function AwardedFleet({ fleet = [] }) {
         image: y?.image || null,
         meta: [metres(y?.length), berths(y?.sleeps)].filter(Boolean).join(" · "),
         price: weekFrom(y?.weeklyRatePrice),
+        rate: y?.weeklyRatePrice,
         count: awards.length,
         firsts: awards.filter((a) => a.rank === 1).length,
         // 2026-09-08: a prize won by the hull ranks above a prize won by a
@@ -124,13 +126,11 @@ export default function AwardedFleet({ fleet = [] }) {
       };
     })
     .filter(Boolean)
-    // Vessel wins, then firsts, then weight of record. A single win outranks
-    // three third places, which is how anybody reading a results sheet would
-    // order it.
-    .sort(
-      (a, b) =>
-        b.vesselFirsts - a.vesselFirsts || b.firsts - a.firsts || b.count - a.count,
-    );
+    // 2026-12-01, George: every list of yachts reads from the lowest weekly
+    // rate to the highest (lib/pricing.js byPriceAsc), the awarded row too.
+    // It used to lead with vessel wins (NAIA, EUR 135,000); the record of
+    // each yacht is unchanged, only the order of the row.
+    .sort(byPriceAsc((w) => w.rate));
 
   if (winners.length === 0) return null;
 

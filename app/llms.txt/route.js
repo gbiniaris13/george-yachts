@@ -20,6 +20,7 @@ import { sanityClient } from "@/lib/sanity";
 import { RETIRED_SLUGS } from "@/lib/retiredSlugs";
 import { FLEET_COUNT } from "@/lib/fleetCount";
 import { NextResponse } from "next/server";
+import { sortYachtsByPrice } from "@/lib/pricing";
 import { IYBA_MEMBERSHIP, IYBA_MEMBERSHIP_SENTENCE, LLC_FILING } from "@/lib/iybaMembership";
 import { GLOSSARY_TERMS, GLOSSARY_CATEGORIES } from "@/lib/glossarySeo";
 import { DESTINATION_COMPARISONS } from "@/lib/destinationComparisonSeo";
@@ -43,7 +44,7 @@ import { fleetOf, isSailingFleet } from "@/lib/fleetTiers";
 export const revalidate = 3600;
 
 export async function GET() {
-  const [posts, yachts] = await Promise.all([
+  const [posts, yachtsRaw] = await Promise.all([
     sanityClient
       .fetch(
         `*[_type == "post" && defined(slug.current) && defined(publishedAt) && !(slug.current in $retired)]
@@ -56,7 +57,7 @@ export async function GET() {
     sanityClient
       .fetch(
         `*[_type == "yacht" && defined(slug.current)]
-          | order(weeklyRatePrice desc) {
+          {
             name, subtitle, length, sleeps, cabins, builder,
             cruisingRegion, weeklyRatePrice, category, fleetTier,
             "slug": slug.current
@@ -64,6 +65,8 @@ export async function GET() {
       )
       .catch(() => []),
   ]);
+  // 2026-12-01, George: the fleet reads cheapest first, here too.
+  const yachts = sortYachtsByPrice(yachtsRaw);
 
   const fleetCount = yachts.length || FLEET_COUNT;
 

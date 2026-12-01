@@ -22,7 +22,7 @@ import { FLEET_COUNT, FLEET_COMPOSITION, CATAMARAN_COUNT, VIDEO_COUNT } from "@/
 import { sanityClient } from "@/lib/sanity";
 import { CHARTER_INDEX_2026 } from "@/lib/charterIndex2026";
 import { REVIEWS, initials } from "@/lib/reviewsData";
-import { extractPriceRange, yachtOfferSchema } from "@/lib/pricing";
+import { extractPriceRange, yachtOfferSchema, sortYachtsByPrice } from "@/lib/pricing";
 import Footer from "@/components/Footer";
 import BreadcrumbSchema from "@/app/components/BreadcrumbSchema";
 import BrowseSeoCategories from "@/app/components/seo/BrowseSeoCategories";
@@ -344,6 +344,8 @@ export default async function CrewedCharterPage() {
   } catch (error) {
     console.error("Failed to fetch crewed fleet:", error);
   }
+  // 2026-12-01, George: lowest weekly rate first (lib/pricing.js).
+  yachts = sortYachtsByPrice(yachts);
 
   const featured = yachts.filter((y) => y.imageUrl).slice(0, 9);
   const crewedReviews = REVIEWS.slice(0, 2);

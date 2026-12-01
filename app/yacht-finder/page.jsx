@@ -87,7 +87,8 @@ export default async function YachtFinderPage() {
         };
       })
       .filter(Boolean)
-      .sort((a, b) => b.price - a.price);
+      // 2026-12-01, George: lowest weekly rate first.
+      .sort((a, b) => a.price - b.price);
   } catch (e) {
     console.error('Failed to fetch yachts for yacht finder:', e);
   }

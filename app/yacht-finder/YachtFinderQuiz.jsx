@@ -300,7 +300,8 @@ function matchYachts(answers, fleet) {
     return { ...y, score };
   });
 
-  scored.sort((a, b) => b.score - a.score || b.price - a.price);
+  // Best fit first; between equal fits, the lower weekly rate first (1/12/2026).
+  scored.sort((a, b) => b.score - a.score || a.price - b.price);
   // Take top 3, but try to ensure variety — different yacht slugs
   // (which is implicit via fleet uniqueness).
   return scored.slice(0, 3);

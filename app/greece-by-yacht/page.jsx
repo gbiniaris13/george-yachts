@@ -26,6 +26,7 @@ import ItineraryPreview from "@/app/components/ItineraryPreview";
 import Footer from "@/app/components/Footer";
 
 import PageBreadcrumb from "@/app/components/PageBreadcrumb";
+import { sortYachtsByPrice } from "@/lib/pricing";
 export const revalidate = 3600;
 
 export const metadata = {
@@ -59,7 +60,7 @@ export default async function GreeceByYachtPage() {
   // "yachts that do this route well" cards under each stop.
   const fleet = await sanityClient
     .fetch(
-      `*[_type == "yacht" && defined(slug.current)] | order(weeklyRatePrice desc)[0...60]{
+      `*[_type == "yacht" && defined(slug.current)]{
         _id,
         name,
         subtitle,
@@ -93,7 +94,8 @@ export default async function GreeceByYachtPage() {
     });
     return {
       ...stop,
-      yachts: sorted.slice(0, stop.suggestedYachts || 3),
+      // 2026-12-01: the pick per stop stays varied; the cards read cheapest first.
+      yachts: sortYachtsByPrice(sorted.slice(0, stop.suggestedYachts || 3)),
     };
   });
 

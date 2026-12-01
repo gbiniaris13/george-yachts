@@ -23,6 +23,7 @@ import BridgeLine from "@/app/components/BridgeLine";
 import { getClustersForPost } from "@/lib/journal-clusters";
 import RelatedPages from "@/app/components/seo/RelatedPages";
 import { titleField } from "@/lib/seoTitle";
+import { sortYachtsByPrice } from "@/lib/pricing";
 
 // The Journal's ten most-seen articles on Google (impressions, 20/9 to 17/10)
 // carry a second three-field brief at the end of the piece. Add a slug when a
@@ -132,7 +133,8 @@ function pickFallbackYachts(slug, fleet) {
   let h = 0;
   for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
   const offset = h % fleet.length;
-  return [0, 1, 2].map((k) => fleet[(offset + k) % fleet.length]);
+  // 2026-12-01: the three stay varied per article; they read cheapest first.
+  return sortYachtsByPrice([0, 1, 2].map((k) => fleet[(offset + k) % fleet.length]));
 }
 
 async function getRelatedPosts(currentSlug) {

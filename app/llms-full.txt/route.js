@@ -30,6 +30,7 @@ import { RETIRED_SLUGS } from "@/lib/retiredSlugs";
 import { JOURNAL_CLUSTERS } from "@/lib/journal-clusters";
 import { ISLANDS } from "@/lib/islands";
 import { NextResponse } from "next/server";
+import { sortYachtsByPrice } from "@/lib/pricing";
 import { IYBA_MEMBERSHIP_SENTENCE, LLC_FILING } from "@/lib/iybaMembership";
 
 export const revalidate = 3600;
@@ -74,13 +75,15 @@ export async function GET() {
         { retired: RETIRED_SLUGS },
       ),
       sanityClient.fetch(
-        `*[_type == "yacht" && defined(slug.current)] | order(weeklyRatePrice desc) {
+        `*[_type == "yacht" && defined(slug.current)] {
           name, subtitle, length, sleeps, cabins, crew, builder, cruisingRegion,
           weeklyRatePrice, maxSpeed, cruiseSpeed, yearBuiltRefit,
           description, georgeInsiderTip, "slug": slug.current
         }`,
       ),
     ]);
+    // 2026-12-01, George: the fleet reads cheapest first, here too.
+    yachts = sortYachtsByPrice(yachts);
   } catch (err) {
     console.error("llms-full.txt fetch failed:", err);
   }

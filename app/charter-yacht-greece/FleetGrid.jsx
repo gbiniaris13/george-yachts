@@ -20,6 +20,7 @@ const CompareYachts = dynamic(() => import('./CompareYachts'), { ssr: false });
 const ExpressInquiryModal = dynamic(() => import('../components/ExpressInquiryModal'), { ssr: false });
 import { useWishlist } from '../components/WishlistProvider';
 import { useI18n } from '@/lib/i18n/I18nProvider';
+import { extractPriceRange } from '@/lib/pricing';
 
 // Fallback data for yachts missing data in Sanity
 const YACHT_OVERRIDES = {
@@ -151,6 +152,10 @@ const SPEED_OPTIONS = [
 
 function parseLengthMeters(lengthStr) {
   if (!lengthStr) return 0;
+  // 2026-12-01: "21,99 m" (decimal comma) used to read as 99 m, so ELLY II
+  // led the length sort and fell in the wrong size filter. Comma between
+  // digits is a decimal mark here: lengths never carry thousands.
+  lengthStr = String(lengthStr).replace(/(\d),(\d)/g, '$1.$2');
   const match = String(lengthStr).match(/([\d.]+)\s*m/i);
   if (match) return parseFloat(match[1]);
   const numMatch = String(lengthStr).match(/([\d.]+)/);
@@ -173,12 +178,15 @@ function parseGuestCount(raw) {
 }
 
 // Parse price string to number for sorting (extracts first number)
+// 2026-12-01: this used to split "€17,500" on the comma and read 17, so
+// every price became its thousands figure: the EUR 20-50k and 50-100k
+// filters showed no yacht at all and "under 20k" showed 90 of 91. Now it
+// reads the low end of the rate in full, the same way as everywhere else
+// (lib/pricing.js extractPriceRange). Unpriced stays Infinity (last).
 function parsePriceNum(priceStr) {
   if (!priceStr || priceStr === 'On Request') return Infinity;
-  const cleaned = priceStr.replace(/[^\d]/g, ' ').trim();
-  const nums = cleaned.split(/\s+/).filter(Boolean);
-  if (nums.length === 0) return Infinity;
-  return parseInt(nums[0], 10) || Infinity;
+  const { low } = extractPriceRange(String(priceStr));
+  return low == null ? Infinity : low;
 }
 
 // Parallax effect for hero image
@@ -724,12 +732,10 @@ export default function FleetGrid({ yachts }) {
 
     // Sort
     if (sortBy === 'recommended') {
-      // Flagship first, then price ascending
-      result.sort((a, b) => {
-        if (a.isFlagship && !b.isFlagship) return -1;
-        if (!a.isFlagship && b.isFlagship) return 1;
-        return a.priceNum - b.priceNum;
-      });
+      // 2026-12-01, George: the default view is the site-wide order, lowest
+      // weekly rate first, no flagship pinned ahead (La Pellegrina used to
+      // lead at EUR 180,000). Unpriced yachts (Infinity) fall to the end.
+      result.sort((a, b) => (a.priceNum - b.priceNum) || String(a.name || '').localeCompare(String(b.name || '')));
     }
     if (sortBy === 'price-asc') result.sort((a, b) => a.priceNum - b.priceNum);
     if (sortBy === 'price-desc') result.sort((a, b) => {

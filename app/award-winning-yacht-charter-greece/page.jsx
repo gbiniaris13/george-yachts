@@ -32,7 +32,7 @@ import BreadcrumbSchema from "@/app/components/BreadcrumbSchema";
 import BriefGeorgeBanner from "@/app/components/BriefGeorgeBanner";
 import QuickAnswerBlock from "@/app/components/QuickAnswerBlock";
 import { YACHT_AWARDS, SHOWS, TIERS, HONOURS, honoursFor, awardsFor, awardLine, headlineAward } from "@/lib/yachtAwards";
-import { yachtOfferSchema } from "@/lib/pricing";
+import { yachtOfferSchema, byPriceAsc } from "@/lib/pricing";
 
 const CANONICAL = "https://georgeyachts.com/award-winning-yacht-charter-greece";
 const NAVY = "#0D1B2A";
@@ -107,21 +107,25 @@ export default async function AwardWinningPage() {
   }
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
 
-  const winners = SLUGS.map((slug) => ({
+  const base = SLUGS.map((slug) => ({
     slug,
     yacht: bySlug.get(slug),
     awards: awardsFor(slug),
     headline: headlineAward(slug),
   }))
-    .filter((w) => w.yacht)
-    .sort((a, b) => b.awards.length - a.awards.length);
+    .filter((w) => w.yacht);
+  // 2026-12-01, George: the list reads lowest weekly rate first, like every
+  // yacht list. The sentence below still names the most decorated, ranked
+  // exactly as before (by number of placings, register order on ties).
+  const winners = [...base].sort(byPriceAsc((w) => w.yacht?.weeklyRatePrice));
+  const byRecord = [...base].sort((a, b) => b.awards.length - a.awards.length);
 
   const answer =
     `${winners.length} yachts in George's Greek fleet have placed at the two Greek crewed charter shows, ` +
     `${TOTAL} awards between them. The ${SHOWS.MEDYS.full} at ${SHOWS.MEDYS.place}, which its organisers call the ` +
     `world's largest crewed yacht charter show, and the ${SHOWS.EMMYS.full} at ${SHOWS.EMMYS.place}. Most are won by ` +
     `crews rather than hulls: chef competitions, tablescaping, designer water. ` +
-    winners
+    byRecord
       .slice(0, 3)
       .map((w) => `${w.yacht.name} (${w.awards.length})`)
       .join(", ") +

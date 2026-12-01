@@ -12,7 +12,7 @@ import { notFound } from "next/navigation";
 import { sanityClient } from "@/lib/sanity";
 import { JOURNAL_CLUSTERS, getClusterBySlug } from "@/lib/journal-clusters";
 import { sanityCardImg } from "@/lib/sanity-image";
-import { priceUnitBadge, isPerPerson } from "@/lib/pricing";
+import { priceUnitBadge, isPerPerson, sortYachtsByPrice } from "@/lib/pricing";
 
 import PageBreadcrumb from "@/app/components/PageBreadcrumb";
 import Footer from "@/app/components/Footer";
@@ -75,7 +75,7 @@ async function loadClusterData(cluster) {
     "imageUrl": mainImage.asset->url,
     publishedAt
   }`;
-  const yachtQuery = `*[_type == "yacht" && defined(slug.current) && (${cluster.yachtFilter})] | order(name asc)[0...3]{
+  const yachtQuery = `*[_type == "yacht" && defined(slug.current) && (${cluster.yachtFilter})] {
     name, "slug": slug.current, length, sleeps,
     weeklyRatePrice, fleetTier, priceModel,
     "image": images[0].asset->url
@@ -94,6 +94,8 @@ async function loadClusterData(cluster) {
       sanityClient.fetch(articleQuery, { slugs: cluster.articles }),
       sanityClient.fetch(yachtQuery),
     ]);
+    // 2026-12-01, George: cheapest first (3 shown).
+    yachts = sortYachtsByPrice(yachts).slice(0, 3);
   } catch (err) {
     console.error(`journal/[cluster] fetch failed for ${cluster.slug}:`, err);
   }

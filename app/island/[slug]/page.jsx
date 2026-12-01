@@ -16,7 +16,7 @@ import { notFound } from "next/navigation";
 import { sanityClient } from "@/lib/sanity";
 import { ISLANDS, getIslandBySlug } from "@/lib/islands";
 import { sanityCardImg, sanityHeroImg } from "@/lib/sanity-image";
-import { priceUnitBadge, isPerPerson } from "@/lib/pricing";
+import { priceUnitBadge, isPerPerson, sortYachtsByPrice } from "@/lib/pricing";
 import BreadcrumbSchema from "@/app/components/BreadcrumbSchema";
 import LastUpdated from "@/app/components/seo/LastUpdated";
 import { LAST_REFRESH } from "@/lib/contentFreshness";
@@ -155,7 +155,7 @@ export async function generateMetadata({ params }) {
 }
 
 async function loadIslandData(island) {
-  const yachtQuery = `*[_type == "yacht" && defined(slug.current) && (${island.yachtFilter})] | order(name asc)[0...8]{
+  const yachtQuery = `*[_type == "yacht" && defined(slug.current) && (${island.yachtFilter})] {
     name, "slug": slug.current, length, sleeps,
     weeklyRatePrice, fleetTier, priceModel, subtitle,
     "image": images[0].asset->url
@@ -184,6 +184,8 @@ async function loadIslandData(island) {
       // is dropped by the client wrapper before it ever gets here.
       sanityClient.fetch(itineraryQuery, { slugs: island.itineraryYachts || [] }),
     ]);
+    // 2026-12-01, George: the island's yachts read cheapest first (8 shown).
+    yachts = sortYachtsByPrice(yachts).slice(0, 8);
   } catch (err) {
     console.error(`island/[slug] fetch failed for ${island.slug}:`, err);
   }

@@ -2,6 +2,7 @@ import { sanityClient } from "@/lib/sanity";
 import ExplorerFleetClient from "./ExplorerFleetClient";
 import BreadcrumbSchema from "@/app/components/BreadcrumbSchema";
 import Footer from "@/app/components/Footer";
+import { sortYachtsByPrice } from "@/lib/pricing";
 
 export const revalidate = 3600;
 
@@ -104,7 +105,10 @@ export default async function ExplorerFleetPage() {
   // 65,000: the ceiling was quietly hiding nineteen of its thirty-three
   // yachts, ABOVE & BEYOND among them, which is the most decorated boat in
   // the house.
-  const displayYachts = yachts.slice().sort((a, b) => extractPrice(a) - extractPrice(b));
+  // 2026-12-01: the site-wide order (lib/pricing.js byPriceAsc). Same
+  // cheapest-first ladder as before, but a yacht with no rate ("price on
+  // request", read as 0) now sits at the end instead of leading the page.
+  const displayYachts = sortYachtsByPrice(yachts);
 
   const weeklyPrices = displayYachts.map(extractPrice).filter(p => p > 0);
   const displayLowest  = weeklyPrices.length ? Math.min(...weeklyPrices) : 11500;

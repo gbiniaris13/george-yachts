@@ -11,6 +11,7 @@ import InlineCalendlySection from "@/app/components/InlineCalendlySection";
 import { LAST_REFRESH } from "@/lib/contentFreshness";
 import LastUpdated from "@/app/components/seo/LastUpdated";
 import Footer from "@/app/components/Footer";
+import { sortYachtsByPrice } from "@/lib/pricing";
 
 const GOLD = "#DAA110";
 const NAVY = "#0D1B2A";
@@ -164,7 +165,9 @@ function JsonLd({ data, images }) {
 }
 
 export default async function BestYachtsPage({ pageData }) {
-  const d = pageData;
+  // 2026-12-01, George: every list of yachts reads cheapest first, these
+  // curated lists too (each entry keeps its own text; only the order moves).
+  const d = { ...pageData, yachts: sortYachtsByPrice(pageData.yachts || [], (y) => y?.weekly) };
   const images = await fetchYachtImages(d.yachts);
   // 2026-08-06 — these twelve pages were dead ends: they received internal
   // links and passed none, so they could not support the pillar they belong

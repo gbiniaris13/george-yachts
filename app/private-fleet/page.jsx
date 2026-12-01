@@ -4,6 +4,7 @@ import Link from "next/link";
 import PrivateFleetClient from "./PrivateFleetClient";
 import BreadcrumbSchema from "@/app/components/BreadcrumbSchema";
 import Footer from "@/app/components/Footer";
+import { sortYachtsByPrice } from "@/lib/pricing";
 
 export const revalidate = 3600;
 
@@ -90,15 +91,12 @@ export default async function PrivateFleetPage() {
   const isFlagship = (yacht) =>
     FLAGSHIP_NAMES.some((f) => (yacht.name || "").toLowerCase().includes(f));
 
+  // 2026-12-01, George: «όλα τα σκάφη από το φθηνότερο στο ακριβότερο».
+  // This reverses the flagship-first order of 8/9/2026. One site-wide order
+  // (lib/pricing.js byPriceAsc): lowest weekly rate first, unpriced hulls
+  // (Rate on application) last, so a new yacht takes its place by price.
   const flagships = [];
-  // 2026-09-08, George: the motor fleet reads from the most expensive hull
-  // down, not up. A reader who opens the fleet page meets the flagship
-  // first, which is how the house presents itself everywhere else.
-  // Unpriced hulls (Rate on application) sort to the BOTTOM: a missing
-  // number means "ask", and an unpriced hull must not lead the page.
-  const rest = yachts
-    .slice()
-    .sort((a, b) => (extractPrice(b) || 0) - (extractPrice(a) || 0));
+  const rest = sortYachtsByPrice(yachts);
   const displayYachts = [...flagships, ...rest];
 
   // Dynamic price range — auto-updates as fleet grows

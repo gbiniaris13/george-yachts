@@ -24,6 +24,7 @@ import { sanityClient } from "@/lib/sanity";
 import BreadcrumbSchema from "@/app/components/BreadcrumbSchema";
 import { CAT_FROM, MOTOR_FROM, BASE_CEILING } from "@/lib/officialPrices";
 import Footer from "@/app/components/Footer";
+import { sortYachtsByPrice } from "@/lib/pricing";
 
 export const revalidate = 3600;
 
@@ -121,7 +122,9 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const REGION_YACHTS_QUERY = `*[_type == "yacht" && cruisingRegion in $regionMatches] | order(weeklyRatePrice desc)[0...8]{
+// 2026-12-01: every regional match, sorted cheapest first in JS below
+// (the rate is text, so a GROQ order on it sorted alphabetically).
+const REGION_YACHTS_QUERY = `*[_type == "yacht" && cruisingRegion in $regionMatches]{
   _id, name, subtitle, length, sleeps, cabins, weeklyRatePrice, cruisingRegion,
   "slug": slug.current,
   "imageUrl": images[0].asset->url
@@ -173,6 +176,7 @@ export default async function RegionPage({ params }) {
     yachts = await sanityClient.fetch(REGION_YACHTS_QUERY, {
       regionMatches: data.sanityRegionMatch,
     });
+    yachts = sortYachtsByPrice(yachts || []).slice(0, 8);
   } catch (e) {
     console.error("Region yachts fetch failed:", e);
   }

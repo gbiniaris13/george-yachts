@@ -56,7 +56,7 @@ import ReactDOM from "react-dom";
 import ViewTransitionLink from "@/app/components/ViewTransitionLink";
 import { sanityClient } from "@/lib/sanity";
 import { sanityCardImg } from "@/lib/sanity-image";
-import { priceUnitBadge, isPerPerson } from "@/lib/pricing";
+import { priceUnitBadge, isPerPerson, sortYachtsByPrice } from "@/lib/pricing";
 import BreadcrumbSchema from "@/app/components/BreadcrumbSchema";
 import { relatedFor } from "@/lib/seoInternalLinks";
 import { GREEK_PAGES } from "@/lib/greekSeo";
@@ -76,14 +76,19 @@ const NAVY = "#0D1B2A";
 
 async function loadFleetMatches(yachtFilter) {
   if (!yachtFilter) return [];
-  const q = `*[_type == "yacht" && defined(slug.current) && (${yachtFilter})] | order(weeklyRatePrice desc)[0...8]{
+  // 2026-12-01, George: lowest weekly rate first everywhere. The old
+  // `order(weeklyRatePrice desc)[0...8]` sorted the rate as TEXT and kept
+  // the 8 most expensive matches, so a page saying "from EUR 17,000" showed
+  // only EUR 65,000-70,000 yachts. Now: every match, sorted by price in JS
+  // (lib/pricing.js byPriceAsc), the 8 most accessible shown.
+  const q = `*[_type == "yacht" && defined(slug.current) && (${yachtFilter})]{
     name, "slug": slug.current, length, sleeps,
     weeklyRatePrice, fleetTier, priceModel, subtitle,
     "image": images[0].asset->url
   }`;
   try {
     const rows = await sanityClient.fetch(q);
-    return rows || [];
+    return sortYachtsByPrice(rows || []).slice(0, 8);
   } catch {
     return [];
   }

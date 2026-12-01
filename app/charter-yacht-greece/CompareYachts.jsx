@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Image from 'next/image';
+import { extractPriceRange } from '@/lib/pricing';
 
 const GOLD = '#DAA110';
 const DARK_BG = '#0D1B2A';
@@ -316,6 +317,9 @@ function CompareInsights({ compareList, isMobile }) {
     const result = [];
 
     // Helper: extract number from value string
+    // 2026-12-01: a rate is a range ("€17,500 - €19,900"); stripping every
+    // non-digit joined the two figures into one huge number. Read the low end.
+    const rateLow = (val) => extractPriceRange(String(val || '')).low || 0;
     const num = (val) => {
       if (val == null) return null;
       const s = String(val).replace(/[^0-9.]/g, '');
@@ -324,9 +328,9 @@ function CompareInsights({ compareList, isMobile }) {
     };
 
     // --- Price insights ---
-    const withPrice = compareList.filter(y => num(y.weeklyRate) > 0);
+    const withPrice = compareList.filter(y => rateLow(y.weeklyRate) > 0);
     if (withPrice.length >= 2) {
-      const sorted = [...withPrice].sort((a, b) => num(a.weeklyRate) - num(b.weeklyRate));
+      const sorted = [...withPrice].sort((a, b) => rateLow(a.weeklyRate) - rateLow(b.weeklyRate));
       const cheapest = sorted[0];
       const priciest = sorted[sorted.length - 1];
       result.push({
@@ -392,7 +396,7 @@ function CompareInsights({ compareList, isMobile }) {
     // --- Per-person value ---
     const withPP = compareList.filter(y => num(y.perPersonWeekLow) > 0);
     if (withPP.length >= 2) {
-      const sorted = [...withPP].sort((a, b) => num(a.weeklyRate) - num(b.weeklyRate));
+      const sorted = [...withPP].sort((a, b) => rateLow(a.weeklyRate) - rateLow(b.weeklyRate));
       if (num(sorted[0].weeklyRate) !== num(sorted[sorted.length - 1].weeklyRate)) {
         result.push({
           icon: '·',
