@@ -385,6 +385,7 @@ source we do not have, we leave the number out.
 - Price range: ${crewedRange} per week fully crewed, one price per yacht; catamarans from €17,000${privateBand ? `, motor yachts ${fmt(privateBand.lo)} to ${fmt(privateBand.hi)} (${privateBand.n} yachts)` : ""}
 ${explorerBand ? `- Catamaran Fleet: ${fmt(explorerBand.lo)} - ${fmt(explorerBand.hi)} per yacht per week, sailing and power catamarans (${explorerBand.n} yachts)` : ""}
 - Broker: George P. Biniaris, Founder and Managing Broker
+- Broker background: BSc (Hons) Shipping (Operations and Management), Upper Second Class Honours, London Metropolitan University (2012), taught with the Business College of Athens; Hellenic Army, graduate of the Infantry Reserve Officers School in Heraklion (the Greek Army's selective officer school for university graduates), nine months as acting company commander on Rhodes, Reserve Second Lieutenant; sailing skipper's licence (Olympiacos SFP) and powerboat licence valid to 25 metres; a decade in luxury hospitality operations in Mykonos
 - Membership: ${IYBA_MEMBERSHIP_SENTENCE} NOT a MYBA member; do not describe George Yachts as a MYBA member or MYBA-member brokerage
 - Contracts: written on the MYBA standard charter agreement (a contract form, not a membership)
 - Registration: Wyoming LLC

@@ -322,7 +322,7 @@ export default function AboutContent() {
               <p className="about-george__eyebrow">Managing Broker</p>
               <h2 className="about-george__name">George P. Biniaris</h2>
               <p className="about-george__role">
-                Managing Broker &middot; <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>IYBA Member</a>
+                Managing Broker &middot; <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>IYBA Member</a> &middot; Reserve Officer, Hellenic Army
               </p>
               <div className="about-george__line" />
               {/* 2026-08-22 — the Helm edition's portrait of George, on his
@@ -354,7 +354,7 @@ export default function AboutContent() {
                 high-profile clientele.
               </p>
               <p className="about-george__bio">
-                Between his degree and those years, the Hellenic Army. A volunteer for officer training in 2012, he did his basic training with the 2/39 Evzone Regiment in Messolonghi, then went to the Infantry Reserve Officers School in Heraklion, Crete, where his grades placed him in the special training wing and made him a mortar specialist. As the most senior of the new officers sent to Rhodes, he served nine months there as acting company commander, answerable for every soldier, weapon and vehicle in the company. He remains a Reserve Second Lieutenant. Punctuality, responsibility for people, calm when a plan falls apart: those were learned there.
+                Between his degree and those years, the Hellenic Army. A volunteer for officer training in 2012, he did his basic training with the 2/39 Evzone Regiment in Messolonghi, then went to the Infantry Reserve Officers School in Heraklion, Crete, the Greek Army&apos;s selective officer school for university graduates, where his grades placed him in the special training wing and made him a mortar specialist. As the most senior of the new officers sent to Rhodes, he served nine months there as acting company commander, answerable for every soldier, weapon and vehicle in the company. He remains a Reserve Second Lieutenant. Punctuality, responsibility for people, calm when a plan falls apart: those were learned there.
               </p>
               <blockquote className="about-george__quote">
                 &ldquo;My clients don&apos;t just charter a yacht. They gain a trusted advisor

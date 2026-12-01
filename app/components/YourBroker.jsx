@@ -4,6 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { FLEET_COUNT } from "@/lib/fleetCount";
 import Image from "next/image";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { IYBA_DIRECTORY_URL } from "@/lib/iybaMembership";
+
+// The same quiet underline the Forbes credential has always used.
+const credLink = {
+  color: "rgba(248,245,240,0.85)",
+  textDecoration: "none",
+  borderBottom: "1px solid rgba(218,161,16,0.4)",
+};
 
 function useReveal(threshold = 0.2) {
   const ref = useRef(null);
@@ -35,58 +43,67 @@ export default function YourBroker() {
         borderBottom: "1px solid rgba(218, 161, 16,0.08)",
       }}
     >
+      {/* 2026-12-01, George: the portrait was a narrow 280px column
+          beside a long text. It is now a large figure at the top left
+          that the paragraphs wrap around, and it fades in while easing
+          up from slightly smaller, so it arrives instead of sitting
+          there. The image is 1600 x 1600; next/image serves the width. */}
       <div
         style={{
-          maxWidth: "1000px",
+          maxWidth: "960px",
           margin: "0 auto",
-          display: "grid",
-          gridTemplateColumns: "280px 1fr",
-          gap: "60px",
-          alignItems: "center",
           opacity: visible ? 1 : 0,
           transform: visible ? "translateY(0)" : "translateY(40px)",
           transition: "opacity 0.8s ease, transform 0.8s ease",
         }}
-        className="your-broker-grid"
+        className="your-broker-flow"
       >
         {/* Photo */}
-        <div style={{ position: "relative", aspectRatio: "3/4", overflow: "hidden", minHeight: "300px" }}>
-          {/* 2026-08-21 — priority removed, deliberately.
-
-              `priority` on a next/image emits a high-priority preload in the
-              document head, which is exactly right for something in the
-              first screenful and exactly wrong here: this section renders
-              around line 285 of HomeClient, several screens down. On a
-              throttled phone the portrait was opening its connection at
-              177 ms and taking 55 KB of the same narrow pipe the hero image
-              needed, so a photograph nobody had scrolled to yet was helping
-              to decide LCP.
-
-              It keeps next/image's default lazy behaviour instead, which
-              fetches it as the section approaches. Nothing about how it
-              looks changes. */}
+        <figure
+          className="your-broker-photo"
+          style={{
+            float: "left",
+            width: "clamp(300px, 46%, 440px)",
+            aspectRatio: "4/5",
+            margin: "6px 56px 28px 0",
+            position: "relative",
+            overflow: "hidden",
+            opacity: visible ? 1 : 0,
+            transform: visible ? "scale(1)" : "scale(0.92)",
+            transformOrigin: "top left",
+            transition: "opacity 1.6s ease 0.15s, transform 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s",
+          }}
+        >
+          {/* 2026-08-21 — priority removed, deliberately: this section
+              sits several screens down, and a preload here competed with
+              the hero image for LCP on slow phones. Default lazy loading. */}
           <Image
             src="/images/george-syros-quay.jpg"
             alt="George P. Biniaris on the quay in Syros at sunset - Managing Broker, George Yachts"
             fill
-            className="object-cover"
-            sizes="(max-width: 768px) 250px, 280px"
+            className="object-cover your-broker-photo-img"
+            style={{
+              objectPosition: "38% 50%",
+              transform: visible ? "scale(1)" : "scale(1.12)",
+              transition: "transform 2.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s",
+            }}
+            sizes="(max-width: 768px) 92vw, 440px"
           />
-          <div style={{
-            position: "absolute", bottom: 0, left: 0, right: 0, height: "50%",
-            background: "linear-gradient(to top, rgba(13, 27, 42,0.7), transparent)",
+          {/* the edges melt into the navy, so the text reads as one piece with the picture */}
+          <div aria-hidden="true" className="your-broker-photo-fade" style={{
+            position: "absolute", inset: 0, pointerEvents: "none",
+            background: "linear-gradient(to top, #0D1B2A 0%, rgba(13,27,42,0.55) 18%, transparent 42%), linear-gradient(to left, rgba(13,27,42,0.85) 0%, transparent 22%)",
           }} />
-          <p style={{
-            position: "absolute", bottom: 8, right: 10, margin: 0,
-            fontFamily: "var(--gy-font-ui)", fontSize: 8, letterSpacing: "0.26em",
-            textTransform: "uppercase", color: "rgba(248,245,240,0.55)",
+          <figcaption style={{
+            position: "absolute", bottom: 12, left: 14, right: 14, margin: 0,
+            fontFamily: "var(--gy-font-ui)", fontSize: 9, letterSpacing: "0.26em",
+            textTransform: "uppercase", color: "rgba(248,245,240,0.6)",
           }}>
             {t('broker.caption')}
-          </p>
-        </div>
+          </figcaption>
+        </figure>
 
-        {/* Text */}
-        <div>
+        {/* Text, flowing around the portrait */}
           <p style={{
             fontFamily: "var(--gy-font-ui)",
             fontSize: "10px",
@@ -117,10 +134,13 @@ export default function YourBroker() {
             textTransform: "uppercase",
             marginBottom: "32px",
           }}>
-            {t('broker.title')}
+            {/* each part stays whole; a line may break only between them */}
+            {t('broker.title').split(' · ').map((part, i) => (
+              <span key={i} style={{ whiteSpace: "nowrap" }}>{i ? " · " : ""}{part}</span>
+            ))}
           </p>
 
-          <div style={{
+          <div className="your-broker-divider" style={{
             width: "40px", height: "1px", marginBottom: "32px",
             background: "linear-gradient(90deg, #DAA110, transparent)",
           }} />
@@ -218,8 +238,26 @@ export default function YourBroker() {
               captain" opener is a claim this site never makes - he holds a
               skipper's licence - so here it reads "Years with a wheel in
               hand". */}
-          <div style={{ borderTop: "1px solid rgba(218,161,16,0.4)", paddingTop: "18px", marginBottom: "40px" }}>
-            {[t('broker.cred1'), t('broker.cred2'), t('broker.cred4')].map((c, k) => (
+          <div style={{ display: "flow-root", borderTop: "1px solid rgba(218,161,16,0.4)", paddingTop: "18px", marginBottom: "40px" }}>
+            {[
+              <>
+                {t('broker.credDegree')},{" "}
+                <a href="https://www.londonmet.ac.uk/" target="_blank" rel="noopener noreferrer" style={credLink}>London Metropolitan University</a>
+                {" & "}
+                <a href="https://www.bca.edu.gr/" target="_blank" rel="noopener noreferrer" style={credLink}>Business College of Athens</a>
+              </>,
+              <>
+                <a href={IYBA_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" style={credLink}>{t('broker.credIyba')}</a>
+                {" · International Yacht Brokers Association"}
+              </>,
+              <>
+                {t('broker.credMyba')}{" · Mediterranean Yacht Brokers Association"}
+              </>,
+              <>
+                <a href="https://seap.army.gr/" target="_blank" rel="noopener noreferrer" style={credLink}>{t('broker.credArmy')}</a>
+                {" · "}{t('broker.credRank')}
+              </>,
+            ].map((c, k) => (
               <p key={k} style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12.5px", lineHeight: 1.6, color: "rgba(248,245,240,0.55)", margin: "0 0 8px" }}>
                 <span style={{ color: "#DAA110", marginRight: 10 }}>◆</span>{c}
               </p>
@@ -282,7 +320,7 @@ export default function YourBroker() {
           >
             {t('broker.learnMore')}
           </a>
-        </div>
+        <div style={{ clear: "both" }} />
       </div>
 
       {/* Process, merged from the standalone HowItWorks section
@@ -396,15 +434,38 @@ export default function YourBroker() {
       </div>
 
       <style jsx global>{`
+        /* The site centres every paragraph at 720px. Around a floated
+           portrait that would push the text into a narrow strip, so
+           inside this section the text runs the full measure. */
+        .your-broker-flow p,
+        .your-broker-flow h2 {
+          max-width: none;
+          margin-left: 0;
+          margin-right: 0;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .your-broker-photo, .your-broker-photo-img {
+            transition: none !important;
+            transform: none !important;
+            opacity: 1 !important;
+          }
+        }
         @media (max-width: 768px) {
-          .your-broker-grid {
-            grid-template-columns: 1fr !important;
-            gap: 40px !important;
+          .your-broker-flow {
             text-align: center;
           }
-          .your-broker-grid > div:first-child {
-            max-width: 250px;
-            margin: 0 auto;
+          .your-broker-photo {
+            float: none !important;
+            width: 100% !important;
+            max-width: 460px;
+            margin: 0 auto 36px !important;
+          }
+          .your-broker-photo-fade {
+            background: linear-gradient(to top, #0D1B2A 0%, rgba(13,27,42,0.55) 18%, transparent 42%) !important;
+          }
+          .your-broker-divider {
+            margin-left: auto !important;
+            margin-right: auto !important;
           }
           .your-broker-process {
             grid-template-columns: 1fr !important;

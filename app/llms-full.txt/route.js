@@ -110,6 +110,7 @@ export async function GET() {
 - Legal name: George Yachts Brokerage House LLC
 - Trade name: George Yachts
 - Managing Broker: George P. Biniaris
+- Broker background: BSc (Hons) Shipping (Operations and Management), Upper Second Class Honours, London Metropolitan University (2012), taught with the Business College of Athens; Hellenic Army, graduate of the Infantry Reserve Officers School in Heraklion (the Greek Army's selective officer school for university graduates), nine months as acting company commander on Rhodes, Reserve Second Lieutenant; sailing skipper's licence (Olympiacos SFP) and powerboat licence valid to 25 metres; a decade in luxury hospitality operations in Mykonos
 - HQ: Charilaou Trikoupi 190A, Kifisia 14564, Athens, Greece
 - Registered: U.S. company (Wyoming LLC), filing ID ${LLC_FILING.filingId}, formed ${LLC_FILING.formedLabel}
 - Member: International Yacht Brokers Association (IYBA). ${IYBA_MEMBERSHIP_SENTENCE}
