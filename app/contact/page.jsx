@@ -87,8 +87,9 @@ const contactSchema = {
         "Saturday",
         "Sunday",
       ],
-      opens: "00:00",
-      closes: "23:59",
+      // 2026-12-01 George: 09:00-22:00 Athens time, every day (GBP alike).
+      opens: "09:00",
+      closes: "22:00",
     },
     contactPoint: [
       {
@@ -303,12 +304,12 @@ export default function ContactPage() {
                   Hours
                 </h2>
                 <p className="text-white/80">
-                  Around the clock, seven days a week
+                  Every day, 9:00 to 22:00 Athens time
                 </p>
                 <p className="mt-2 text-sm text-white/50">
-                  A broker answers on the Athens and Miami lines at any
-                  hour. Hot inquiries within 60 minutes, everything else
-                  within 4 hours.
+                  On the Athens and Miami lines and on WhatsApp. Hot
+                  inquiries within 60 minutes, everything else within 4
+                  hours.
                 </p>
               </div>
 
