@@ -155,6 +155,45 @@ export default function YourBroker() {
             {t('broker.text3')}
           </p>
 
+          {/* 2026-12-01, George: the homepage keeps the composed
+              third-person bio above and gains the warmth of the
+              "A note from George" letter on /about-us, in his own
+              first person, so the reader meets the man as well as
+              the record. Words are his, from the About page. */}
+          <div style={{ margin: "8px 0 32px" }}>
+            <p style={{
+              fontFamily: "var(--gy-font-ui)",
+              fontSize: "10px",
+              letterSpacing: "0.35em",
+              textTransform: "uppercase",
+              color: "#DAA110",
+              margin: "0 0 16px",
+            }}>
+              {t('broker.noteLabel')}
+            </p>
+            {[t('broker.note1'), t('broker.note2'), t('broker.note3')].map((n, k) => (
+              <p key={k} style={{
+                fontFamily: "var(--gy-font-editorial)",
+                fontStyle: "italic",
+                fontSize: "clamp(1.05rem, 1.6vw, 1.2rem)",
+                fontWeight: 300,
+                lineHeight: 1.7,
+                color: "rgba(248,245,240,0.85)",
+                margin: "0 0 14px",
+              }}>
+                {n}
+              </p>
+            ))}
+            <p style={{
+              fontFamily: "var(--gy-font-editorial)",
+              fontSize: "1.05rem",
+              color: "#DAA110",
+              margin: "4px 0 0",
+            }}>
+              {t('broker.noteSign')}
+            </p>
+          </div>
+
           {/* 2026-08-30, George: the homepage bio is now the SAME text as
               The Edition's broker page - ancestral first, the wheel second,
               the Mykonos decade third, then the credentials with the gold

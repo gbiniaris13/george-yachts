@@ -18,13 +18,13 @@ import Footer from "@/app/components/Footer";
 export const metadata = {
   title: { absolute: "Contact George Yachts | Athens Office, Phone, WhatsApp" },
   description:
-    "Reach George Yachts Brokerage House, Athens HQ at Charilaou Trikoupi 190A, Kifisia 14564. Phone, WhatsApp, email, Calendly. IYBA member broker.",
+    "Reach George Yachts Brokerage House, a U.S. company based in Wyoming, at its Athens office, Charilaou Trikoupi 190A, Kifisia 14564. Phone, WhatsApp, email, Calendly.",
   alternates: { canonical: "https://georgeyachts.com/contact" },
   openGraph: {
       images: [{ url: "https://georgeyachts.com/opengraph-image", width: 1200, height: 630 }],
-    title: "Contact George Yachts | Athens HQ",
+    title: "Contact George Yachts | Athens Office",
     description:
-      "Athens-based luxury yacht charter brokerage. Direct phone, WhatsApp, Calendly. IYBA member.",
+      "Luxury yacht charter brokerage, based in Wyoming, USA, operating from Athens. Direct phone, WhatsApp, Calendly. IYBA member.",
     url: "https://georgeyachts.com/contact",
     type: "website",
       siteName: "George Yachts Brokerage House",
@@ -46,7 +46,7 @@ const contactSchema = {
   name: "Contact George Yachts",
   url: "https://georgeyachts.com/contact",
   description:
-    "Contact George Yachts Brokerage House - Athens HQ, three regional phone lines, WhatsApp, email, Calendly.",
+    "Contact George Yachts Brokerage House, a U.S. company based in Wyoming and operating from its Athens office: phone, WhatsApp, email, Calendly.",
   mainEntity: {
     "@type": "LocalBusiness",
     "@id": "https://georgeyachts.com/#organization",
@@ -199,8 +199,9 @@ export default function ContactPage() {
                 maxWidth: "62ch",
               }}
             >
-              George Yachts is a boutique IYBA-member brokerage based in
-              Athens. Every inquiry lands in front of a working broker
+              George Yachts is a boutique IYBA-member brokerage, a U.S.
+              company based in Wyoming and operating from Athens. Every
+              inquiry lands in front of a working broker
               who knows the Greek waters firsthand. Pick the channel
               that suits you - we answer all of them personally.
             </p>
@@ -211,7 +212,7 @@ export default function ContactPage() {
             <div className="space-y-10">
               <div>
                 <h2 className="font-cormorant text-3xl mb-4 text-[#DAA110]">
-                  Athens HQ
+                  Athens office
                 </h2>
                 <address className="not-italic text-white/80 leading-relaxed">
                   George Yachts Brokerage House
@@ -321,6 +322,7 @@ export default function ContactPage() {
                   <li>· <a href="https://iyba.org/member-directory?filter_keyword=George+Yachts" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}>IYBA Member Broker</a> (International Yacht Brokers Association)</li>
                   <li>· MYBA-standard charter contracts</li>
                   <li>· Managing Broker: George P. Biniaris</li>
+                  <li>· Based in Wyoming, USA (George Yachts Brokerage House LLC)</li>
                   <li>· Operating from Athens, Greece</li>
                 </ul>
               </div>
@@ -330,7 +332,7 @@ export default function ContactPage() {
             <div className="space-y-6">
               <div className="aspect-square w-full rounded-lg overflow-hidden border border-white/10">
                 <iframe
-                  title="George Yachts Athens HQ - Charilaou Trikoupi 190A, Kifisia"
+                  title="George Yachts Athens office, Charilaou Trikoupi 190A, Kifisia"
                   src={mapEmbedSrc}
                   width="100%"
                   height="100%"
