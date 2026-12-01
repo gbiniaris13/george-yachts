@@ -63,6 +63,7 @@ const BIO_PARAGRAPHS = [
   "George P. Biniaris is the Founder and Managing Broker of George Yachts Brokerage House LLC, a luxury yacht charter brokerage headquartered in the United States (Wyoming) and operated personally by George from Athens, Greece. The structure is deliberate: American corporate governance and a U.S. company account for the client, and the founder himself on the dock in Greece - boots on the ground where the charters actually happen. He is an IYBA Charter Active Member, the worldwide standards body for yacht brokerage.",
   "His connection to these waters is not professional first - it is ancestral. His mother is from Syros, the administrative heart of the Cyclades, and he grew up crossing the Aegean on his uncle's Ferretti - Athens to Syros, to Mykonos, to wherever the islands called. The formal foundation followed: a BSc in Shipping Management and Operations from London Metropolitan University through its Athens affiliate, the Business College of Athens, with Shipping Law, Sale and Purchase, and Risk Management at its core, then licensed skipper seasons out of Corfu and charter operations across the Ionian, Cyclades, and Saronic. When he recommends an anchorage, it is because he has held a wheel there.",
   "Before yachting, George spent a decade in luxury hospitality: F&B and Group Operations Manager in Mykonos for the Interni Group - The Wild Hotel (5*), Ftelia Beach Club - leading teams of over 200 across multiple venues for an international, high-profile clientele, and founder-owner of two premium venues in Kifisia, his hometown. Yacht chartering is hospitality at its most demanding, and that is precisely his training.",
+  "Between his degree and the hospitality years came the Hellenic Army. In 2012 George volunteered for officer training, open only to university graduates and decided by psychological, aptitude, fitness and marksmanship tests. He did his basic training with the 2/39 Evzone Regiment in Messolonghi, then attended the Infantry Reserve Officers School in Heraklion, Crete, from October 2012 to February 2013, where a grade average above 17.5 out of 20 placed him in the school's special training wing and made him a mortar specialist, on the 81 mm and the 4.2-inch. Named a probationary reserve officer of infantry in February 2013 and the most senior of the new officers sent to Rhodes, he served nine months there as acting company commander: patrols, training, live firing and exercises, the upkeep of every weapon and vehicle, and responsibility for every soldier in the company. He left in 2013 as a Reserve Second Lieutenant and remains on the reserve list. The habits his clients rely on were set there: punctuality, responsibility for people, and calm, working judgement when a plan falls apart.",
   "The craft is hands-on. George personally runs the full MYBA charter cycle - proposals and comparative decks, rate and terms negotiation, APA and VAT budgeting, contract coordination, captain briefings, and post-charter follow-up. That is the discipline behind the George Yachts promise: every request answered by the Managing Broker himself, every yacht personally vetted, every itinerary drawn from routes actually sailed.",
   "Every charter contracted through George Yachts uses the MYBA Charter Agreement - the Mediterranean Yacht Brokers Association's standard form, in use across approximately 90% of luxury Mediterranean charters and the document recognised by London arbitration tribunals as the industry benchmark. APA (Advance Provisioning Allowance) is held in escrow under MYBA's standard custody framework. George's stated practice is to brief clients on the four cost buckets - base fee, APA, Greek VAT at the yacht's certified rate, and gratuity - at the first conversation, before any contract.",
   "His practice covers crewed motor yacht, sailing yacht, and catamaran chartering across the four principal Greek charter regions - the Cyclades (Mykonos, Santorini, Paros, Milos, Folegandros, and the lesser Cyclades), the Ionian (Corfu, Lefkada, Kefalonia, Ithaca, Paxos, Zakynthos), the Saronic Gulf (Hydra, Spetses, Poros), and the Dodecanese (Rhodes, Symi, Patmos, Kos). His client base is predominantly UHNW: international families and family offices from the United States, United Kingdom, Middle East, and Western Europe.",
@@ -90,7 +91,7 @@ const CREDENTIALS = [
   },
   {
     label: "Leadership",
-    detail: "Commissioned Reserve Infantry Officer, Hellenic Army - later Company Commander, National Guard",
+    detail: "Hellenic Army, 2012-2013: basic training with the 2/39 Evzone Regiment, Messolonghi; Infantry Reserve Officers School, Heraklion (special training wing, mortar specialist); nine months as acting company commander on Rhodes; Reserve Second Lieutenant",
   },
   {
     label: "Roots",
@@ -212,7 +213,7 @@ function PersonJsonLd() {
     familyName: "Biniaris",
     jobTitle: "Founder and Managing Broker",
     description:
-      "Founder and Managing Broker of George Yachts Brokerage House LLC, headquartered in the U.S. (Wyoming) and operated from Athens. Cycladic roots (Syros); BSc in Shipping Management & Operations (London Metropolitan University & Business College of Athens); licensed skipper and charter operations professional; a decade in luxury hospitality management in Mykonos. IYBA Charter Active Member, MYBA-standard practitioner, Forbes-featured (May 2026). Specialises in crewed luxury yacht charter across Greek waters for UHNW clientele.",
+      "Founder and Managing Broker of George Yachts Brokerage House LLC, headquartered in the U.S. (Wyoming) and operated from Athens. Cycladic roots (Syros); BSc in Shipping Management & Operations (London Metropolitan University & Business College of Athens); licensed skipper and charter operations professional; Reserve Second Lieutenant, Hellenic Army infantry (Infantry Reserve Officers School, acting company commander on Rhodes); a decade in luxury hospitality management in Mykonos. IYBA Charter Active Member, MYBA-standard practitioner, Forbes-featured (May 2026). Specialises in crewed luxury yacht charter across Greek waters for UHNW clientele.",
     url: "https://georgeyachts.com/about/george-p-biniaris",
     image: "https://georgeyachts.com/images/george-syros-quay.jpg",
     alumniOf: [
@@ -240,6 +241,12 @@ function PersonJsonLd() {
         name: "BSc Shipping Management and Operations",
         credentialCategory: "degree",
         recognizedBy: { "@type": "CollegeOrUniversity", name: "London Metropolitan University" },
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: "Infantry Reserve Officers School graduate, probationary reserve officer of infantry (February 2013)",
+        credentialCategory: "military training",
+        recognizedBy: { "@type": "Organization", name: "Hellenic Army" },
       },
     ],
     nationality: { "@type": "Country", name: "Greece" },

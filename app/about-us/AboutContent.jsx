@@ -353,6 +353,9 @@ export default function AboutContent() {
                 leading teams of over two hundred for an international,
                 high-profile clientele.
               </p>
+              <p className="about-george__bio">
+                Between his degree and those years, the Hellenic Army. A volunteer for officer training in 2012, he did his basic training with the 2/39 Evzone Regiment in Messolonghi, then went to the Infantry Reserve Officers School in Heraklion, Crete, where his grades placed him in the special training wing and made him a mortar specialist. As the most senior of the new officers sent to Rhodes, he served nine months there as acting company commander, answerable for every soldier, weapon and vehicle in the company. He remains a Reserve Second Lieutenant. Punctuality, responsibility for people, calm when a plan falls apart: those were learned there.
+              </p>
               <blockquote className="about-george__quote">
                 &ldquo;My clients don&apos;t just charter a yacht. They gain a trusted advisor
                 who knows every captain, every cove, and every sunset worth seeing in Greece.&rdquo;

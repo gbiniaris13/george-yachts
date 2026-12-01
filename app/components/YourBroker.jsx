@@ -150,9 +150,25 @@ export default function YourBroker() {
             fontSize: "15px",
             lineHeight: 2,
             color: "rgba(248,245,240,0.6)",
-            marginBottom: "28px",
+            marginBottom: "16px",
           }}>
             {t('broker.text3')}
+          </p>
+
+          {/* 2026-12-01, George: the Hellenic Army, from his own account
+              and his ΣΕΑΠ graduation certificate (15-10-2012 to 8-2-2013,
+              Heraklion). Always the acting title, as served (χρέη
+              διοικητή λόχου); basic training with the 2/39 Evzone
+              Regiment, which is a different unit from the Presidential
+              Guard. Rules in scripts/checkCredentialClaims.mjs. */}
+          <p style={{
+            fontFamily: "var(--gy-font-ui)",
+            fontSize: "15px",
+            lineHeight: 2,
+            color: "rgba(248,245,240,0.6)",
+            marginBottom: "28px",
+          }}>
+            {t('broker.text4')}
           </p>
 
           {/* 2026-12-01, George: the homepage keeps the composed
@@ -203,7 +219,7 @@ export default function YourBroker() {
               skipper's licence - so here it reads "Years with a wheel in
               hand". */}
           <div style={{ borderTop: "1px solid rgba(218,161,16,0.4)", paddingTop: "18px", marginBottom: "40px" }}>
-            {[t('broker.cred1'), t('broker.cred2')].map((c, k) => (
+            {[t('broker.cred1'), t('broker.cred2'), t('broker.cred4')].map((c, k) => (
               <p key={k} style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12.5px", lineHeight: 1.6, color: "rgba(248,245,240,0.55)", margin: "0 0 8px" }}>
                 <span style={{ color: "#DAA110", marginRight: 10 }}>◆</span>{c}
               </p>

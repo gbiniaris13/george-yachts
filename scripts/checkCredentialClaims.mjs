@@ -32,6 +32,10 @@ const FORBIDDEN = [
   { re: /\bGeorge,? (?:a|the) captain\b/i, why: "He is a licensed skipper, not a captain." },
   { re: /\bcertified captain\b/i, why: "No captain certification is held." },
   { re: /\bmaster mariner\b/i, why: "No such qualification is held." },
+  { re: /(?<!acting )\bcompany commander\b/i, why: "He served as ACTING company commander on Rhodes (χρέη διοικητή λόχου). Always 'acting'." },
+  { re: /\bPresidential Guard\b/i, why: "Basic training was with the 2/39 Evzone Regiment in Messolonghi. He did not serve in the Presidential Guard." },
+  { re: /\bHellenic Military Academy\b/i, why: "That is the Evelpidon academy. He graduated from the Infantry Reserve Officers School (ΣΕΑΠ)." },
+  { re: /\b(?:first|full) lieutenant\b|\barmy captain\b/i, why: "His rank is Reserve Second Lieutenant." },
   { re: /\bMYBA member\b/i, why: "The house is an IYBA member. MYBA is the contract standard we use, not a membership we hold." },
 ];
 
