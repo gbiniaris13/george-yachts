@@ -897,8 +897,8 @@ const ContactFormSection = () => {
               <div className="md:col-span-2">
                 <Field icon={Icons.anchor} delay={0.35}>
                   <label htmlFor="yacht_in_mind" className="block text-[9px] tracking-[0.2em] uppercase text-white/40 pt-1">{YACHT_IN_MIND.label}</label>
-                  <p id="yacht_in_mind_help" className="text-[11px] text-white/50 font-light tracking-wide mt-2">{YACHT_IN_MIND.helper}</p>
-                  <input type="text" id="yacht_in_mind" name="yacht_in_mind" autoComplete="off" maxLength={YACHT_IN_MIND.max} aria-describedby="yacht_in_mind_help" placeholder={YACHT_IN_MIND.placeholder} className={inputBase} />
+                  <span id="yacht_in_mind_help" className="block text-[11px] text-white/50 font-light tracking-wide mt-2">{YACHT_IN_MIND.helper}</span>
+                  <input type="text" id="yacht_in_mind" name="yacht_in_mind" autoComplete="off" maxLength={YACHT_IN_MIND.max} aria-describedby="yacht_in_mind_help" placeholder={YACHT_IN_MIND.placeholder} className={`${inputBase} text-ellipsis`} />
                 </Field>
               </div>
             </div>

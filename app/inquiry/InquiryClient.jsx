@@ -700,7 +700,7 @@ export default function InquiryClient() {
               onChange={(e) => setValue(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder={step.placeholder}
-              style={textInput}
+              style={step.maxLength ? { ...textInput, textOverflow: "ellipsis" } : textInput}
             />
           )}
 

@@ -261,7 +261,7 @@ export default function MicroBrief({ variant = "inline", context = "", heading, 
               />
             </label>
             {/* 2026-12-03 (George): optional, their own words, never pre-filled. */}
-            <div style={{ flexBasis: "100%", margin: "6px 0 2px" }}>
+            <div style={{ flex: "2 1 min(100%, 420px)", minWidth: 0, margin: "6px 0 0" }}>
               <label htmlFor={yachtFieldId} style={{ display: "block", fontFamily: "var(--gy-font-ui)", fontSize: 13, letterSpacing: "0.04em", color: CREAM, margin: "0 0 4px" }}>
                 {YACHT_IN_MIND.label}
               </label>
@@ -278,7 +278,7 @@ export default function MicroBrief({ variant = "inline", context = "", heading, 
                 placeholder={YACHT_IN_MIND.placeholder}
                 value={yachtInMind}
                 onChange={(e) => setYachtInMind(e.target.value)}
-                style={{ ...fieldStyle, width: "100%", boxSizing: "border-box" }}
+                style={{ ...fieldStyle, width: "100%", boxSizing: "border-box", textOverflow: "ellipsis" }}
               />
             </div>
             <button
@@ -297,6 +297,7 @@ export default function MicroBrief({ variant = "inline", context = "", heading, 
                 minHeight: 48,
                 cursor: status === "sending" ? "wait" : "pointer",
                 flex: "1 1 200px",
+                alignSelf: "flex-end",
                 opacity: status === "sending" ? 0.7 : 1,
               }}
             >
