@@ -20,6 +20,7 @@ import { countPremiumViews } from '@/lib/premium-yachts';
 import { computeHotScore, explainScore, isHotLead } from '@/lib/hot-score';
 import { parseUserAgent, scoreDeviceTier } from '@/lib/device-tier';
 import { machineReason, hasActivity } from '@/lib/dailyReport';
+import { isPrivateRelay } from '@/lib/relay';
 
 export const dynamic = 'force-dynamic';
 
@@ -318,7 +319,7 @@ function buildVisitorCard({
   flag, country, city, region, postal, latLng,
   device, deviceTier, browser, browserVersion, os, osVersion,
   source, sourceUrl, attribution, locale,
-  page, athensTime, ipEnrich, hotScore, scoreLines,
+  page, athensTime, ipEnrich, hotScore, scoreLines, relay,
 }) {
   const lines = [];
   lines.push(`${flag} ${flag} ${flag}`);
@@ -335,17 +336,23 @@ function buildVisitorCard({
   if (ipEnrich && (ipEnrich.company || ipEnrich.asn_name)) {
     let networkLabel = ipEnrich.company || ipEnrich.asn_name || '';
     if (ipEnrich.is_vpn) networkLabel += ' (VPN)';
+    else if (relay) networkLabel += ' (iCloud Private Relay)';
     else if (ipEnrich.is_hosting) networkLabel += ' (hosting)';
     else if (ipEnrich.is_tor) networkLabel += ' (Tor)';
     lines.push(`\u{1F3E2} *Network:* ${networkLabel}${ipEnrich.asn ? ` (${ipEnrich.asn})` : ''}`);
   }
 
   // Geo line
+  // Behind Private Relay the city is Apple's, not the visitor's: say so
+  // instead of printing it as a fact.
   const geoBits = [country];
-  if (city) geoBits.push(city);
-  if (region) geoBits.push(region);
-  if (postal) geoBits.push(postal);
-  lines.push(`${flag} *${geoBits.join(' · ')}*${latLng ? `  (${latLng})` : ''}`);
+  if (relay) geoBits.push('city hidden by Private Relay');
+  else {
+    if (city) geoBits.push(city);
+    if (region) geoBits.push(region);
+    if (postal) geoBits.push(postal);
+  }
+  lines.push(`${flag} *${geoBits.join(' · ')}*${latLng && !relay ? `  (${latLng})` : ''}`);
 
   // Device line
   const devBits = [device.type || device];
@@ -575,11 +582,10 @@ export async function POST(request) {
         // 2026-05-15-visitor-fingerprint.sql.
         webgl_vendor: clientSignals?.webgl_vendor || null,
         webgl_renderer: clientSignals?.webgl_renderer || null,
-        webgl_sig: clientSignals?.webgl_sig || null,
-        canvas_sig: clientSignals?.canvas_sig || null,
-        audio_sig: clientSignals?.audio_sig || null,
-        plugin_count: clientSignals?.plugin_count ?? null,
-        mime_count: clientSignals?.mime_count ?? null,
+        // 2026-12-03: the canvas, WebGL and audio signatures and the plugin
+        // counts are not kept any more. Nothing read them, and a device
+        // fingerprint is not something this house stores. webgl_renderer and
+        // webdriver stay: the person-or-machine rule needs them.
         pdf_viewer: clientSignals?.pdf_viewer ?? null,
         webdriver: clientSignals?.webdriver ?? null,
         color_depth: clientSignals?.color_depth ?? null,
@@ -632,6 +638,7 @@ export async function POST(request) {
         ipEnrich,
         hotScore: null, // first event — no real score yet
         scoreLines: isReturn ? ['+2 return visitor'] : null,
+        relay: isPrivateRelay({ network: `${ipEnrich?.company || ''} ${ipEnrich?.asn_name || ''}`, browser: uaParsed.browser }),
       });
 
       const sendTg = await shouldFireTelegram('new_visit', ip);
@@ -721,26 +728,9 @@ export async function POST(request) {
     if (event === 'copy_event' && sessionId) {
       const row = await getCRMSession(sessionId);
       const current = row?.copy_events || 0;
+      // 2026-12-03: only the count is kept. The words a visitor selected are
+      // not stored.
       const update = { copy_events: current + 1 };
-      // Append the copied text to copy_texts (cap at last 5 entries,
-      // 500 chars each). Strong intent signal — visible in dashboard
-      // as "highlighted: <text>". Server-side PII guard strips
-      // anything that looks like a credit-card / SSN pattern.
-      const copyText = typeof body?.copyText === 'string' ? body.copyText : null;
-      if (copyText) {
-        const safe = copyText
-          // strip 13-19 digit clusters (credit cards)
-          .replace(/\b\d{13,19}\b/g, '[redacted]')
-          // strip standalone SSN-like 9-digit groups
-          .replace(/\b\d{3}-?\d{2}-?\d{4}\b/g, '[redacted]')
-          .slice(0, 500);
-        const existing = Array.isArray(row?.copy_texts) ? row.copy_texts : [];
-        const next = [
-          { page: page || '/', text: safe, ts: new Date().toISOString() },
-          ...existing,
-        ].slice(0, 5);
-        update.copy_texts = next;
-      }
       await updateCRMSession(sessionId, update);
     }
 
@@ -779,13 +769,16 @@ export async function POST(request) {
       const yachtList = (yachtsViewed || []).map(y => `  • ${y}`).join('\n');
 
       const source = classifySource(row?.referrer_url || referrer || '');
+      const relay = isPrivateRelay({ network: `${ipEnrich?.company || ''} ${ipEnrich?.asn_name || ''}`, browser: uaParsed.browser });
       const card = testLabel + [
         `\u{1F525}\u{1F525}\u{1F525} *HOT LEAD DETECTED!*, Score ${score}`,
         '',
         ipEnrich?.company || ipEnrich?.asn_name
           ? `\u{1F3E2} *Network:* ${ipEnrich.company || ipEnrich.asn_name}${ipEnrich.asn ? ` (${ipEnrich.asn})` : ''}`
           : null,
-        `${flag} *${country}*${decodedCity ? ` (${decodedCity})` : ''}${decodedRegion ? ` · ${decodedRegion}` : ''}${latLng ? `  (${latLng})` : ''}`,
+        relay
+          ? `${flag} *${country}* (city hidden by Private Relay)`
+          : `${flag} *${country}*${decodedCity ? ` (${decodedCity})` : ''}${decodedRegion ? ` · ${decodedRegion}` : ''}${latLng ? `  (${latLng})` : ''}`,
         `${device.icon} ${device.type} · ${uaParsed.browser || ''}${uaParsed.browser_version ? ' ' + uaParsed.browser_version : ''}${browserLanguage ? ' · ' + browserLanguage : ''}${(row?.device_tier || deviceTier) !== 'unknown' ? `, *${row?.device_tier || deviceTier} device*` : ''}`,
         '',
         `\u{1F517} *Source:* ${source}`,
@@ -808,7 +801,7 @@ export async function POST(request) {
         `\u{1F3AF} _A concierge card just offered them WhatsApp or a one-field email. If a form or WhatsApp arrives in the next minutes, it is THIS person - answer first, win the week._`,
       ].filter(Boolean).join('\n');
 
-      const hotLeadDesc = `${country}${decodedCity ? ` (${decodedCity})` : ''}, ${formatDuration(sanitisedTimeOnSite)}, ${(yachtsViewed || []).length} yachts (${premiumViews} premium), score ${score}${ipEnrich?.company ? `, ${ipEnrich.company}` : ''}`;
+      const hotLeadDesc = `${country}${decodedCity && !relay ? ` (${decodedCity})` : ''}, ${formatDuration(sanitisedTimeOnSite)}, ${(yachtsViewed || []).length} yachts (${premiumViews} premium), score ${score}${ipEnrich?.company ? `, ${ipEnrich.company}` : ''}`;
       // 2026-11-06: no hot-lead alert for a machine (a crawler that walks
       // three yacht pages is not a client). With no session row to judge
       // from, the alert goes out as before.
@@ -988,7 +981,9 @@ export async function POST(request) {
       const msg = testLabel + [
         `\u{1F44B} *Visitor Left*, final score ${finalScore}`,
         '',
-        `${flag} *${country}*${decodedCity ? ` (${decodedCity})` : ''}`,
+        isPrivateRelay({ network: row?.ip_company, browser: uaParsed.browser })
+          ? `${flag} *${country}* (city hidden by Private Relay)`
+          : `${flag} *${country}*${decodedCity ? ` (${decodedCity})` : ''}`,
         `${device.icon} ${device.type}`,
         `⏱ *Session:* ${formatDuration(sanitisedTimeOnSite)}${typeof activeSeconds === 'number' ? `  (active ${formatDuration(activeSeconds)})` : ''}`,
         `\u{1F4C4} *Pages:* ${body.pagesVisited || 1}`,
