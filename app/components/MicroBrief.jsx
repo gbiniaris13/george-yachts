@@ -261,6 +261,7 @@ export default function MicroBrief({ variant = "inline", context = "", heading, 
               />
             </label>
             {/* 2026-12-03 (George): optional, their own words, never pre-filled. */}
+            <div aria-hidden="true" style={{ flexBasis: "100%", height: 0, marginTop: -10 }} />
             <div style={{ flex: "2 1 min(100%, 420px)", minWidth: 0, margin: "6px 0 0" }}>
               <label htmlFor={yachtFieldId} style={{ display: "block", fontFamily: "var(--gy-font-ui)", fontSize: 13, letterSpacing: "0.04em", color: CREAM, margin: "0 0 4px" }}>
                 {YACHT_IN_MIND.label}
