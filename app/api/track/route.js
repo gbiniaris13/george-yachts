@@ -17,11 +17,12 @@ import { kvGet, kvSet } from '@/lib/kv';
 import { enrichIP } from '@/lib/ip-enrich';
 import { enrichEmail } from '@/lib/email-enrich';
 import { countPremiumViews } from '@/lib/premium-yachts';
-import { computeHotScore, explainScore, isHotLead } from '@/lib/hot-score';
+import { computeHotScore, isHotLead } from '@/lib/hot-score';
 import { parseUserAgent, scoreDeviceTier } from '@/lib/device-tier';
 import { machineReason, hasActivity } from '@/lib/dailyReport';
 import { isPrivateRelay } from '@/lib/relay';
 import { linkedContact } from '@/lib/visitHistory';
+import { HOT_FROM, bestVisit, visitScore, yachtsSeenBefore } from '@/lib/visitScore';
 import { CONTACT_CTAS, arrivalCard, contactCard, hotCard, leftCard } from '@/lib/visitorCards';
 
 export const dynamic = 'force-dynamic';
@@ -97,7 +98,7 @@ async function writeToCRM(table, data) {
 async function priorSessions(visitorId) {
   if (!SESSIONS_URL || !SESSIONS_KEY || !visitorId) return [];
   try {
-    const cols = 'session_id,started_at,ended_at,referrer,pages_visited,yachts_viewed,time_on_site,active_seconds,mouse_samples,scroll_deep,cta_clicks,copy_events,contact_id';
+    const cols = 'session_id,started_at,ended_at,referrer,pages_visited,yachts_viewed,time_on_site,active_seconds,mouse_samples,scroll_deep,cta_clicks,copy_events,contact_id,last_cta,print_events,is_return_visitor,cost_calc_used,yacht_finder_used,compare_used,pricing_calendar_used';
     const res = await fetch(
       `${SESSIONS_URL}/rest/v1/sessions?visitor_id=eq.${encodeURIComponent(visitorId)}&select=${cols}&order=started_at.desc&limit=60`,
       {
@@ -388,6 +389,29 @@ export async function POST(request) {
     const testLabel = isTest ? '\u{1F9EA} TEST\n\n' : '';
     const who = visitorId || ip;
 
+    // 2026-12-03 (George): the score out of 100 of the visit as it stands, and
+    // the one "hot" card it may earn. `live` is the row with what this event
+    // just said. A card needs a score, not a tab left open for five minutes.
+    const scoreOf = (live, earlier = []) => visitScore({ ...live, yachts_again: yachtsSeenBefore(live, earlier) });
+    const tellIfHot = async (live, attributionNow) => {
+      if (machineReason(live)) return;
+      // The earlier visits can add at most 8 points: no read when they cannot matter.
+      if (visitScore(live).score < HOT_FROM - 8) return;
+      // Right after sending the form they are a request, not a reader.
+      const client = live.contact_id ? await helmRequestOf(live.contact_id) : null;
+      if (client && Date.now() - Date.parse(client.created_at) < 30 * 60 * 1000) return;
+      const earlier = live.visitor_id ? (await priorSessions(live.visitor_id)).filter((r) => r.session_id !== sessionId) : [];
+      const result = scoreOf(live, earlier);
+      if (result.score < HOT_FROM || !(await shouldFireTelegram('hot_lead', live.visitor_id || who))) return;
+      await sendTelegram(testLabel + hotCard({
+        client, score: result, flag, country, city: decodedCity, region: decodedRegion, anon, tz: deviceTz,
+        relay: isPrivateRelay({ network: live.ip_company, browser: uaParsed.browser }),
+        source: live.referrer || classifySource(referrer || ''), attribution: attributionNow,
+        seconds: live.active_seconds ?? live.time_on_site, yachts: live.yachts_viewed, premium: live.premium_yacht_views,
+        trail: live.pages_visited || [], history: earlier, sourceOf: (r) => r.referrer,
+      }), 'HTML');
+    };
+
     // Locale derivation
     const browserLanguage = anon ? null : (clientSignals?.language)
       || (acceptLang.split(',')[0] || '').split(';')[0].trim()
@@ -574,7 +598,7 @@ export async function POST(request) {
         tz: deviceTz, source, attribution: anon ? { utm_source: attribution?.utm_source, utm_medium: attribution?.utm_medium, utm_campaign: attribution?.utm_campaign } : attribution,
         icon: device.icon, device: device.type, browser: uaParsed.browser,
         network: anon ? null : ipEnrich?.company || ipEnrich?.asn_name,
-        history: prior, sourceOf: (r) => r.referrer,
+        history: prior, sourceOf: (r) => r.referrer, best: anon ? null : bestVisit(prior),
       });
 
       // Someone George knows has a card of their own, once in six hours per
@@ -650,6 +674,15 @@ export async function POST(request) {
             hot_score: score,
             is_hot_lead: isHotLead(score),
           });
+          if (row) await tellIfHot({
+            ...row, time_on_site: sanitisedTimeOnSite, active_seconds: activeSeconds ?? row.active_seconds,
+            pages_visited: nextPages, yachts_viewed: nextYachts, premium_yacht_views: premiumViews,
+            cost_calc_used: !!(intentFlags?.cost_calc || row.cost_calc_used),
+            yacht_finder_used: !!(intentFlags?.yacht_finder || row.yacht_finder_used),
+            compare_used: !!(intentFlags?.compare || row.compare_used),
+            pricing_calendar_used: !!(intentFlags?.pricing_calendar || row.pricing_calendar_used),
+            cta_clicks: Math.max(tallies?.cta_clicks || 0, row.cta_clicks || 0),
+          }, attribution);
         } catch { /* best-effort */ }
       }
     }
@@ -681,6 +714,7 @@ export async function POST(request) {
           relay: isPrivateRelay({ network: row.ip_company, browser: uaParsed.browser }),
           source: row.referrer, attribution: { utm_source: row.utm_source, utm_campaign: row.utm_campaign },
           yachts: row.yachts_viewed,
+          score: scoreOf({ ...row, cta_clicks: current + 1, last_cta: cta }), seconds: row.active_seconds ?? row.time_on_site,
         }), 'HTML');
       }
     }
@@ -725,25 +759,22 @@ export async function POST(request) {
         printEvents: tallies?.print_events ?? row?.print_events ?? 0,
       };
       const score = computeHotScore(scoreInputs);
-      const scoreLines = explainScore(scoreInputs);
-
-      const source = classifySource(row?.referrer_url || referrer || '');
       const relay = isPrivateRelay({ network: `${ipEnrich?.company || ''} ${ipEnrich?.asn_name || ''}`, browser: uaParsed.browser });
-      const client = row?.contact_id ? await helmRequestOf(row.contact_id) : null;
-      const card = testLabel + hotCard({
-        client, score, flag, country, city: decodedCity, region: decodedRegion, relay, anon, tz: deviceTz,
-        source, attribution, seconds: sanitisedTimeOnSite, yachts: yachtsViewed || [], premium: premiumViews,
-        trail: row?.pages_visited || [], reasons: scoreLines,
-      });
+      const live = {
+        ...(row || {}), time_on_site: sanitisedTimeOnSite, active_seconds: activeSeconds ?? row?.active_seconds,
+        yachts_viewed: yachtsViewed || [], premium_yacht_views: premiumViews,
+      };
+      const outOf100 = visitScore(live);
 
-      const hotLeadDesc = `${country}${decodedCity && !relay ? ` (${decodedCity})` : ''}, ${formatDuration(sanitisedTimeOnSite)}, ${(yachtsViewed || []).length} yachts (${premiumViews} premium), score ${score}${ipEnrich?.company ? `, ${ipEnrich.company}` : ''}`;
-      // 2026-11-06: no hot-lead alert for a machine (a crawler that walks
-      // three yacht pages is not a client). With no session row to judge
-      // from, the alert goes out as before.
-      const hotByMachine = row
-        ? !!machineReason({ ...row, time_on_site: sanitisedTimeOnSite, active_seconds: activeSeconds ?? row.active_seconds })
-        : false;
-      const sendTg = !hotByMachine && (await shouldFireTelegram('hot_lead', who));
+      const hotLeadDesc = `${country}${decodedCity && !relay ? ` (${decodedCity})` : ''}, ${formatDuration(sanitisedTimeOnSite)}, ${(yachtsViewed || []).length} yachts (${premiumViews} premium), score ${outOf100.score}/100${ipEnrich?.company ? `, ${ipEnrich.company}` : ''}`;
+      // The card itself goes out from page_view, when the score says so. Only
+      // with no session row to judge from does it go out here, as before.
+      const card = row ? null : testLabel + hotCard({
+        score: outOf100, flag, country, city: decodedCity, region: decodedRegion, relay, anon, tz: deviceTz,
+        source: classifySource(referrer || ''), attribution, seconds: sanitisedTimeOnSite,
+        yachts: yachtsViewed || [], premium: premiumViews,
+      });
+      const sendTg = !!card && (await shouldFireTelegram('hot_lead', who));
       await Promise.allSettled([
         sendTg ? sendTelegram(card, 'HTML') : Promise.resolve(),
         updateCRMSession(sessionId, {
@@ -757,7 +788,7 @@ export async function POST(request) {
         }),
         writeToCRM('notifications', {
           type: 'hot_lead',
-          title: `${flag} Hot lead from ${country}, score ${score}`,
+          title: `${flag} Hot lead from ${country}, score ${outOf100.score}/100`,
           description: hotLeadDesc,
           link: '/dashboard/visitors',
         }),
@@ -944,12 +975,27 @@ export async function POST(request) {
             mouse_samples: mouseEntropy?.samples ?? row.mouse_samples,
           })
         : false;
+      const last = {
+        ...(row || {}), time_on_site: sanitisedTimeOnSite, active_seconds: activeSeconds ?? row?.active_seconds,
+        yachts_viewed: yachtsViewed || [], premium_yacht_views: premiumViews,
+        mouse_samples: mouseEntropy?.samples ?? row?.mouse_samples,
+        cta_clicks: Math.max(tallies?.cta_clicks || 0, row?.cta_clicks || 0),
+        scroll_deep: !!(tallies?.scroll_deep || row?.scroll_deep),
+        copy_events: Math.max(tallies?.copy_events || 0, row?.copy_events || 0),
+        print_events: Math.max(tallies?.print_events || 0, row?.print_events || 0),
+      };
+      // On a phone the page going to the background is often the last word.
+      if (event === 'session_pause' && row) await tellIfHot(last, attribution);
       if (event === 'session_end' && sanitisedTimeOnSite > 30 && !leftByMachine && (await shouldFireTelegram('session_end', who))) {
         const client = row?.contact_id ? await helmRequestOf(row.contact_id) : null;
+        const earlier = row?.visitor_id ? (await priorSessions(row.visitor_id)).filter((r) => r.session_id !== sessionId) : [];
+        const result = scoreOf(last, earlier);
         await sendTelegram(testLabel + leftCard({
-          client, score: finalScore, flag, country, city: decodedCity, region: decodedRegion, anon,
+          client, score: result, flag, country, city: decodedCity, region: decodedRegion, anon,
           relay: isPrivateRelay({ network: row?.ip_company, browser: uaParsed.browser }),
-          seconds: sanitisedTimeOnSite, pages: body.pagesVisited || 1, yachts: yachtsViewed || [],
+          seconds: last.active_seconds || sanitisedTimeOnSite, pages: body.pagesVisited || 1, yachts: yachtsViewed || [],
+          source: row?.referrer, attribution: { utm_source: row?.utm_source, utm_campaign: row?.utm_campaign },
+          trail: row?.pages_visited || [], lastCta: row?.last_cta, history: earlier, sourceOf: (r) => r.referrer,
         }), 'HTML');
       }
     }

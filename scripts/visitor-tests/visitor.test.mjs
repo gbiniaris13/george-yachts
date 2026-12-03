@@ -102,6 +102,7 @@ const ok = (name) => console.log("ok  " + name);
 }
 // ── cards ──
 const cards = await import("../../lib/visitorCards.js"); const hist = await import("../../lib/visitHistory.js");
+const sc = await import("../../lib/visitScore.js"); const S = (x) => sc.visitScore(x); const some = S({ time_on_site: 301, pages_visited: ["/", "/yachts/azul"] });
 const now = Date.parse("2026-12-03T14:10:00Z");
 const row = (at, pages, extra = {}) => ({ session_id: at, started_at: at, pages_visited: pages, referrer: "Google Search", ...extra });
 {
@@ -114,9 +115,27 @@ const row = (at, pages, extra = {}) => ({ session_id: at, started_at: at, pages_
   const anon = cards.arrivalCard({ page: "/", flag: "🇬🇷", country: "Greece", city: "Athens", tz: "Europe/Athens", source: "Direct / Bookmark", anon: true, device: "Mac", now });
   assert.ok(!anon.includes("Athens ·")); assert.ok(!/Athens/.test(anon.replace("Αθήνα", ""))); ok("no consent, no city");
   const relay = cards.arrivalCard({ page: "/", country: "United States", city: "Dallas", relay: true, source: "x", device: "iPhone", now }); assert.ok(!relay.includes("Dallas")); ok("relay city hidden");
-  for (const t of [card, anon, relay, cards.hotCard({ score: 12, country: "US", source: "x", seconds: 301, yachts: ["azul"], trail: ["/"], reasons: ["+2 <x>"] }), cards.leftCard({ score: 3, country: "US", seconds: 90, pages: 2, yachts: [] }), cards.contactCard({ cta: "whatsapp", page: "/yachts/azul", country: "US", source: "Google" })]) {
+  for (const t of [card, anon, relay, cards.hotCard({ score: some, history: rows, now, country: "US", source: "x", seconds: 301, yachts: ["azul"], trail: ["/", "/yachts/azul", "/x<b>"] }), cards.leftCard({ score: S({}), lastCta: "whatsapp", history: rows, now, trail: ["/"], source: "Google", country: "US", seconds: 90, pages: 2, yachts: [] }), cards.contactCard({ score: some, seconds: 300, cta: "whatsapp", page: "/yachts/azul", country: "US", source: "Google" })]) {
     const opened = (t.match(/<b>/g) || []).length, closed = (t.match(/<\/b>/g) || []).length; assert.equal(opened, closed); assert.ok(!/undefined|null|NaN|—/.test(t), t); assert.ok(!/<(?!\/?b>|a href="https:\/\/[^"]+">|\/a>)/.test(t), t);
   }
   ok("every card is valid for Telegram");
+}
+// ── the score out of 100 ──
+{
+  for (const x of [{}, null, undefined, { pages_visited: "x", yachts_viewed: 4, time_on_site: "a" }, { active_seconds: -5 }, { last_cta: "__proto__" }]) { const r = S(x ?? undefined); assert.ok(r.score >= 0 && r.score <= 100 && Number.isInteger(r.score)); }
+  assert.equal(S({ device_tier: "premium", is_return_visitor: true, pages_visited: ["/"], time_on_site: 2 }).score, 0); ok("a device and a bare return are worth nothing");
+  assert.ok(S({ time_on_site: 5400, active_seconds: 20, pages_visited: ["/"] }).score < 10); ok("a tab left open is not reading");
+  assert.equal(S({ time_on_site: 5400, active_seconds: 24311, pages_visited: ["/"] }).score, 32); ok("time is capped");
+  const reader = { time_on_site: 320, active_seconds: 320, pages_visited: ["/", "/yachts/azul", "/yachts/genny", "/blog/x"], yachts_viewed: ["azul", "genny"] };
+  assert.ok(S(reader).score >= sc.HOT_FROM); ok("five minutes, two yachts: hot");
+  let before = 0; for (const t of [0, 10, 40, 90, 200, 400, 900]) { const v = S({ ...reader, time_on_site: t, active_seconds: t }).score; assert.ok(v >= before); before = v; } ok("more reading never lowers it");
+  const all = S({ ...reader, time_on_site: 900, active_seconds: 900, last_cta: "whatsapp", cta_clicks: 3, scroll_deep: true, copy_events: 1, print_events: 1, cost_calc_used: true, yachts_again: 2 });
+  assert.equal(all.score, 100); assert.equal(all.word, "πολύ ζεστός"); ok("never over 100");
+  assert.equal(S({ pages_visited: ["/cabin/brief", "/cabin/brief/guests"] }).score, 0); ok("a booked client filling the brief is not a lead");
+  assert.equal(sc.yachtsSeenBefore({ session_id: "b", pages_visited: ["/yachts/azul"] }, [{ session_id: "a", pages_visited: ["/yachts/azul/"] }, { session_id: "b", pages_visited: ["/yachts/azul"] }]), 1);
+  assert.equal(sc.bestVisit([{ session_id: "z", started_at: "2026-11-12T10:00:00Z", ...reader }, {}]).score, S(reader).score); ok("the earlier visits");
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../lib/premium-yachts.js", import.meta.url), "utf8"); const weeklyFrom = new Function("return " + src.match(/function weeklyFrom[\s\S]*?\n}/)[0])();
+  assert.equal(weeklyFrom("€56,000 - €79,000 | plus expenses VAT & APA"), 56000); assert.equal(weeklyFrom("From €120,500 | plus"), 120500); assert.equal(weeklyFrom(null), 0); assert.equal(weeklyFrom(20500), 20500); assert.equal(weeklyFrom("€ 235.000"), 235000); ok("the weekly rate is read from the text");
 }
 console.log("\nall passed"); process.exit(0);
