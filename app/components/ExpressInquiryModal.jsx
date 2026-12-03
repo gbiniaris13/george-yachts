@@ -21,6 +21,7 @@
 
 import { useEffect, useState } from "react";
 import { collectVisitorContext } from "@/lib/visitorContext";
+import FormVisitNote from "@/app/components/FormVisitNote";
 import { REQUIRED_NOTE, firstContactError } from "@/lib/requiredContact";
 
 const CHANNELS = [
@@ -440,6 +441,7 @@ export default function ExpressInquiryModal({
               >
                 George will personally review and reply within 24 hours
               </p>
+              <FormVisitNote style={{ textAlign: "center" }} />
             </form>
           </>
         ) : (

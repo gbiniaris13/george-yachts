@@ -26,6 +26,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { collectVisitorContext } from "@/lib/visitorContext";
+import FormVisitNote from "@/app/components/FormVisitNote";
 import { YACHT_IN_MIND, cleanYachtInMind } from "@/lib/yachtInMind";
 import { REQUIRED_NOTE, REQUIRED_MESSAGES, SEND_FAILED_MESSAGE, isValidEmail, isValidName, isValidPhone } from "@/lib/requiredContact";
 
@@ -222,20 +223,21 @@ export default function InquiryClient() {
   const [done, setDone] = useState(false);
   const inputRef = useRef(null);
 
-  // 2026-11-30 (George): the question flow gets the rescue net the contact
-  // form has had since 23/8. If the visitor leaves (closes the tab,
-  // switches app) after typing a reachable email or phone and before
-  // sending, the answers so far go to /api/contact/partial: George gets
-  // the [Unfinished Brief] email and Telegram, once per session, deduped
-  // for 24 hours on the server. Never fires after a sent brief.
+  // 2026-11-30 (George): the question flow's rescue net, narrowed on 2026-12-03:
+  // what was not sent is not collected. If the visitor pressed Send and it broke
+  // (server error, no network, page closed before the answer), what they wrote
+  // goes to /api/contact/partial, once per session, deduped on the server.
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const finishedRef = useRef(false);
-  finishedRef.current = done || submitting;
+  finishedRef.current = done;
+  const attemptsRef = useRef(0);
+  const sendErrorRef = useRef("");
   useEffect(() => {
     const rescue = () => {
       try {
         if (finishedRef.current) return;
+        if (!(attemptsRef.current > 0) || !/^(http_\d{3}|network_error|in_flight)$/.test(sendErrorRef.current)) return;
         if (sessionStorage.getItem("gy_partial_sent")) return;
         const a = answersRef.current || {};
         const email = String(a.email || "").trim();
@@ -260,7 +262,7 @@ export default function InquiryClient() {
           timing: shown("when") || "",
           yacht_in_mind: cleanYachtInMind(a.yacht_in_mind),
           message: [
-            "Question flow (/inquiry), left before sending.",
+            "Question flow (/inquiry), the send did not go through.",
             line("Waters", shown("region")),
             line("In three words", a.style),
             line("Occasion", shown("occasion")),
@@ -270,6 +272,8 @@ export default function InquiryClient() {
             line("Note", a.notes),
           ].filter(Boolean).join(" · "),
           visitor_context: collectVisitorContext(),
+          submit_attempts: attemptsRef.current,
+          last_submit_error: sendErrorRef.current,
         };
         // text/plain keeps sendBeacon happy in every browser; the route
         // parses the body as JSON regardless of the header.
@@ -374,6 +378,8 @@ export default function InquiryClient() {
   const submit = async () => {
     setSubmitting(true);
     setError("");
+    attemptsRef.current += 1;
+    sendErrorRef.current = "in_flight";
     try {
       const res = await fetch("/api/lead-gate", {
         method: "POST",
@@ -410,9 +416,11 @@ export default function InquiryClient() {
       // Now a failed send keeps the visitor on the last step, answers
       // intact, with George's WhatsApp and email.
       if (!res.ok) {
+        sendErrorRef.current = `http_${res.status}`;
         setError(SEND_FAILED_MESSAGE);
         return;
       }
+      sendErrorRef.current = "";
       setDone(true);
       // GA4 conversion event — primary funnel completion. Tracks
       // region, fleet tier, party size, budget band so we can analyze
@@ -430,6 +438,7 @@ export default function InquiryClient() {
         } catch {}
       }
     } catch {
+      sendErrorRef.current = "network_error";
       setError(SEND_FAILED_MESSAGE);
     } finally {
       setSubmitting(false);
@@ -768,6 +777,7 @@ export default function InquiryClient() {
             </button>
           )}
         </div>
+        {idx === TOTAL - 1 && <FormVisitNote style={{ marginTop: 14 }} />}
       </div>
 
       <style jsx global>{`

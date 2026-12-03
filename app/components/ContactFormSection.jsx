@@ -291,6 +291,10 @@ const ContactFormSection = () => {
             sessionStorage.setItem("gy_abandon_tracked", "1");
           }
         }
+        // 2026-12-03 (George): what was not sent is not collected. Only a
+        // brief the client did send, and that broke on the way or was cut off
+        // before an answer, is rescued.
+        if (!(submitAttemptsRef.current > 0) || !/^(http_\d{3}|network_error|in_flight|recaptcha_(timeout|error))$/.test(lastSubmitErrorRef.current || "")) return;
         if (sessionStorage.getItem("gy_partial_sent")) return;
         const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email || "");
         const phoneOk = (data.phone || "").replace(/\D/g, "").length >= 7;
@@ -408,6 +412,8 @@ const ContactFormSection = () => {
     // Four seconds, then we go without it. The token is a nice-to-have and
     // a lead is not: the house rule is that forms never lose leads.
     let recaptchaToken = "no_recaptcha";
+    // From here until the answer, the brief is sent and not yet received.
+    lastSubmitErrorRef.current = "in_flight";
 
     try {
       if (RECAPTCHA_PUBLIC_KEY && typeof grecaptcha !== "undefined") {
@@ -940,7 +946,7 @@ const ContactFormSection = () => {
                 </div>
               </div>
               <p className="text-center text-[9px] text-white/50 mt-4 tracking-wider">
-                Your data is protected with bank-grade encryption. <a href="/privacy-policy" className="text-[#DAA110]/70 hover:text-[#DAA110] underline transition-colors">Learn how we protect your information</a>
+                Your details travel encrypted. <a href="/privacy-policy" className="text-[#DAA110]/70 hover:text-[#DAA110] underline transition-colors">Learn how we protect your information</a>
               </p>
             </div>
 
@@ -955,7 +961,7 @@ const ContactFormSection = () => {
             </div>
             {/* GDPR + reCAPTCHA notice */}
             <div className="text-[9px] text-white/50 tracking-widest text-center mb-8 leading-relaxed">
-              By entering your details or submitting this form you consent to George Yachts Brokerage House LLC processing your personal data to respond to your inquiry.
+              By submitting this form you ask George Yachts Brokerage House LLC to use your details to answer your inquiry. The pages and yachts you viewed travel with it, unless you declined.
               See our <a href="/privacy-policy" className="underline text-[#DAA110]/70 hover:text-[#DAA110] transition-colors" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
               <br />Protected by reCAPTCHA · Google Privacy Policy and Terms of Service apply.
             </div>

@@ -21,6 +21,8 @@ import { computeHotScore, explainScore, isHotLead } from '@/lib/hot-score';
 import { parseUserAgent, scoreDeviceTier } from '@/lib/device-tier';
 import { machineReason, hasActivity } from '@/lib/dailyReport';
 import { isPrivateRelay } from '@/lib/relay';
+import { linkedContact } from '@/lib/visitHistory';
+import { CONTACT_CTAS, arrivalCard, contactCard, hotCard, leftCard } from '@/lib/visitorCards';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,12 +35,16 @@ const TG_DEDUP_TTL = {
   hot_lead: 60 * 60,
   lead_captured: 60 * 60,
   session_end: 60 * 60,
+  client_back: 6 * 60 * 60,
+  contact_tap: 30 * 60,
 };
 
-async function shouldFireTelegram(eventName, ip) {
-  if (!ip || ip === 'unknown') return true;
+// `who` = the visitor's own id when there is one, the IP when there is not.
+// A phone changes IP between wifi and mobile, and two people can share one.
+async function shouldFireTelegram(eventName, who) {
+  if (!who || who === 'unknown') return true;
   const ttl = TG_DEDUP_TTL[eventName] ?? 60 * 60;
-  const key = `track:tg-dedup:${eventName}:${ip}`;
+  const key = `track:tg-dedup:${eventName}:${who}`;
   try {
     const already = await kvGet(key);
     if (already) return false;
@@ -86,23 +92,23 @@ async function writeToCRM(table, data) {
   } catch { return null; }
 }
 
-// Used to flag return visitors without relying on IPs (mobile-friendly).
-async function hasPriorSession(visitorId) {
-  if (!SESSIONS_URL || !SESSIONS_KEY || !visitorId) return false;
+// The earlier sessions of this browser, newest first. One read answers three
+// questions: has it been here, has it ever acted, did it send a request.
+async function priorSessions(visitorId) {
+  if (!SESSIONS_URL || !SESSIONS_KEY || !visitorId) return [];
   try {
+    const cols = 'session_id,started_at,ended_at,referrer,pages_visited,yachts_viewed,time_on_site,active_seconds,mouse_samples,scroll_deep,cta_clicks,copy_events,contact_id';
     const res = await fetch(
-      `${SESSIONS_URL}/rest/v1/sessions?visitor_id=eq.${encodeURIComponent(visitorId)}&select=id&limit=1`,
+      `${SESSIONS_URL}/rest/v1/sessions?visitor_id=eq.${encodeURIComponent(visitorId)}&select=${cols}&order=started_at.desc&limit=60`,
       {
-        headers: {
-          'apikey': SESSIONS_KEY,
-          'Authorization': `Bearer ${SESSIONS_KEY}`,
-        },
+        headers: { 'apikey': SESSIONS_KEY, 'Authorization': `Bearer ${SESSIONS_KEY}` },
+        signal: AbortSignal.timeout(4000),
       }
     );
-    if (!res.ok) return false;
+    if (!res.ok) return [];
     const rows = await res.json();
-    return Array.isArray(rows) && rows.length > 0;
-  } catch { return false; }
+    return Array.isArray(rows) ? rows : [];
+  } catch { return []; }
 }
 
 // 2026-11-06: a browser that keeps coming back and never does anything is
@@ -110,23 +116,29 @@ async function hasPriorSession(visitorId) {
 // the homepage 29 times in 8 days and pinged Telegram each time). True
 // when the last visits of this browser, three or more, left no trace of a
 // person. Any doubt or error answers false, so a real visitor still pings.
-async function returnsWithoutEverActing(visitorId) {
-  if (!SESSIONS_URL || !SESSIONS_KEY || !visitorId) return false;
+function returnsWithoutEverActing(rows) {
+  const last = rows.slice(0, 6);
+  return last.length >= 3 && !last.some(hasActivity);
+}
+
+// 2026-12-03 (George): the request this browser sent, when it sent one. The
+// Helm writes the client's contact on the sessions of the visitor id that came
+// with the form, so recognising them is a lookup, never a guess. Light columns
+// only, and no answer on any doubt.
+async function helmRequestOf(contactId) {
+  if (!SESSIONS_URL || !SESSIONS_KEY || !contactId) return null;
   try {
     const res = await fetch(
-      `${SESSIONS_URL}/rest/v1/sessions?visitor_id=eq.${encodeURIComponent(visitorId)}&select=time_on_site,active_seconds,pages_visited,mouse_samples,scroll_deep,cta_clicks,copy_events&order=started_at.desc&limit=6`,
+      `${SESSIONS_URL}/rest/v1/helm_requests?contact_id=eq.${encodeURIComponent(contactId)}&select=id,client_name,client_surname,status,created_at&order=created_at.desc&limit=1`,
       {
-        headers: {
-          'apikey': SESSIONS_KEY,
-          'Authorization': `Bearer ${SESSIONS_KEY}`,
-        },
-        signal: AbortSignal.timeout(4000),
+        headers: { 'apikey': SESSIONS_KEY, 'Authorization': `Bearer ${SESSIONS_KEY}` },
+        signal: AbortSignal.timeout(3000),
       }
     );
-    if (!res.ok) return false;
+    if (!res.ok) return null;
     const rows = await res.json();
-    return Array.isArray(rows) && rows.length >= 3 && !rows.some(hasActivity);
-  } catch { return false; }
+    return Array.isArray(rows) ? rows[0] || null : null;
+  } catch { return null; }
 }
 
 // Read the current session row (used by page_view to merge arrays + recompute score).
@@ -253,20 +265,23 @@ function classifySource(rawReferrer) {
   }
 }
 
-// Send Telegram message
-async function sendTelegram(text) {
+// Send Telegram message. A card that Telegram cannot parse goes out as plain
+// text: a message George can read beats a pretty one that never arrives.
+async function sendTelegram(text, mode = 'Markdown') {
   if (!BOT_TOKEN || !CHAT_ID) return;
+  const post = (body) => fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: CHAT_ID, disable_web_page_preview: true, ...body }),
+  });
   try {
-    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: CHAT_ID,
-        text,
-        parse_mode: 'Markdown',
-        disable_web_page_preview: true,
-      }),
-    });
+    const res = await post({ text, parse_mode: mode });
+    if (res.status === 400) {
+      const plain = mode === 'HTML'
+        ? text.replace(/<a href="([^"]+)">([^<]*)<\/a>/g, '$2: $1').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+        : text;
+      await post({ text: plain });
+    }
   } catch (e) {
     console.error('Telegram send error:', e);
   }
@@ -310,97 +325,6 @@ function sanitizeTimeOnSite(timeOnSite, activeSeconds) {
   return canonical;
 }
 
-// ----- The high-leverage entry point -----
-//
-// Build the rich "new visitor" Telegram card. Pulled into its own
-// helper so hot_lead and session_end can reuse the same formatter
-// with extra context.
-function buildVisitorCard({
-  flag, country, city, region, postal, latLng,
-  device, deviceTier, browser, browserVersion, os, osVersion,
-  source, sourceUrl, attribution, locale,
-  page, athensTime, ipEnrich, hotScore, scoreLines, relay,
-}) {
-  const lines = [];
-  lines.push(`${flag} ${flag} ${flag}`);
-  lines.push('');
-  if (hotScore !== null && hotScore !== undefined) {
-    lines.push(`\u{1F525} *HOT VISITOR*, Score ${hotScore}`);
-    lines.push('');
-  } else {
-    lines.push(`\u{1F464} *New Visitor on georgeyachts.com*`);
-    lines.push('');
-  }
-
-  // Company / network line
-  if (ipEnrich && (ipEnrich.company || ipEnrich.asn_name)) {
-    let networkLabel = ipEnrich.company || ipEnrich.asn_name || '';
-    if (ipEnrich.is_vpn) networkLabel += ' (VPN)';
-    else if (relay) networkLabel += ' (iCloud Private Relay)';
-    else if (ipEnrich.is_hosting) networkLabel += ' (hosting)';
-    else if (ipEnrich.is_tor) networkLabel += ' (Tor)';
-    lines.push(`\u{1F3E2} *Network:* ${networkLabel}${ipEnrich.asn ? ` (${ipEnrich.asn})` : ''}`);
-  }
-
-  // Geo line
-  // Behind Private Relay the city is Apple's, not the visitor's: say so
-  // instead of printing it as a fact.
-  const geoBits = [country];
-  if (relay) geoBits.push('city hidden by Private Relay');
-  else {
-    if (city) geoBits.push(city);
-    if (region) geoBits.push(region);
-    if (postal) geoBits.push(postal);
-  }
-  lines.push(`${flag} *${geoBits.join(' · ')}*${latLng && !relay ? `  (${latLng})` : ''}`);
-
-  // Device line
-  const devBits = [device.type || device];
-  if (os) devBits.push(`${os}${osVersion ? ' ' + osVersion : ''}`);
-  if (browser) devBits.push(`${browser}${browserVersion ? ' ' + browserVersion : ''}`);
-  if (locale) devBits.push(locale);
-  let deviceLine = `${device.icon || '\u{1F4BB}'} ${devBits.filter(Boolean).join(' · ')}`;
-  if (deviceTier && deviceTier !== 'unknown') {
-    deviceLine += `, *${deviceTier} device*`;
-  }
-  lines.push(deviceLine);
-
-  // Attribution
-  lines.push('');
-  lines.push(`\u{1F517} *Source:* ${source}`);
-  if (sourceUrl && sourceUrl !== source) {
-    lines.push(`\u{1F310} ${sourceUrl}`);
-  }
-  if (attribution && Object.keys(attribution).length > 0) {
-    const attribBits = [];
-    if (attribution.utm_source) attribBits.push(`utm_source=${attribution.utm_source}`);
-    if (attribution.utm_medium) attribBits.push(`utm_medium=${attribution.utm_medium}`);
-    if (attribution.utm_campaign) attribBits.push(`utm_campaign=${attribution.utm_campaign}`);
-    if (attribution.utm_content) attribBits.push(`utm_content=${attribution.utm_content}`);
-    if (attribution.gclid) attribBits.push(`gclid:✓`);
-    if (attribution.fbclid) attribBits.push(`fbclid:✓`);
-    if (attribution.msclkid) attribBits.push(`msclkid:✓`);
-    if (attribution.li_fat_id) attribBits.push(`li_fat_id:✓`);
-    if (attribBits.length) lines.push(`\u{1F4CA} ${attribBits.join(' · ')}`);
-  }
-
-  // Page
-  lines.push('');
-  lines.push(`\u{1F4C4} *Page:* ${page || '/'}`);
-
-  // Score breakdown
-  if (Array.isArray(scoreLines) && scoreLines.length > 0) {
-    lines.push('');
-    lines.push(`\u{1F3AF} *Score breakdown:*`);
-    for (const sl of scoreLines) lines.push(`  ${sl}`);
-  }
-
-  // Time
-  lines.push('');
-  lines.push(`⏰ ${athensTime} Athens`);
-  return lines.join('\n');
-}
-
 export async function POST(request) {
   const headers = {
     'Access-Control-Allow-Origin': '*',
@@ -411,25 +335,31 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const {
-      event, sessionId, visitorId, page,
+      event, sessionId, page,
       yachtsViewed, yachtSlugs, timeOnSite, activeSeconds, hiddenSeconds,
       referrer, isTest, leadData,
       attribution, client: clientSignals,
       intentFlags, tallies,
       depth, cta,
     } = body;
+    // 2026-12-03: `anon` = this visit may be counted, not remembered
+    // (lib/visitMode.js). The server then keeps no id, no city, no language
+    // and no click id, whatever the browser sent. Pages cached before this
+    // change send no flag and behave as they did.
+    const anon = body.anon === true;
+    const visitorId = !anon && typeof body.visitorId === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(body.visitorId) ? body.visitorId : null;
 
     // IP
     const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
 
     // Geo from Vercel Edge
     const countryCode = request.headers.get('x-vercel-ip-country') || '';
-    const city = request.headers.get('x-vercel-ip-city') || '';
-    const region = request.headers.get('x-vercel-ip-country-region') || '';
-    const postal = request.headers.get('x-vercel-ip-postal-code') || '';
-    const lat = request.headers.get('x-vercel-ip-latitude') || '';
-    const lng = request.headers.get('x-vercel-ip-longitude') || '';
-    const tz = request.headers.get('x-vercel-ip-timezone') || '';
+    const city = anon ? '' : request.headers.get('x-vercel-ip-city') || '';
+    const region = anon ? '' : request.headers.get('x-vercel-ip-country-region') || '';
+    const postal = anon ? '' : request.headers.get('x-vercel-ip-postal-code') || '';
+    const lat = anon ? '' : request.headers.get('x-vercel-ip-latitude') || '';
+    const lng = anon ? '' : request.headers.get('x-vercel-ip-longitude') || '';
+    const tz = anon ? '' : request.headers.get('x-vercel-ip-timezone') || '';
     const acceptLang = request.headers.get('accept-language') || '';
     const ua = request.headers.get('user-agent') || '';
 
@@ -455,21 +385,19 @@ export async function POST(request) {
     const decodedCity = city ? decodeURIComponent(city) : '';
     const decodedRegion = region ? decodeURIComponent(region) : '';
     const decodedPostal = postal ? decodeURIComponent(postal) : '';
-    const latLng = lat && lng ? `${lat},${lng}` : null;
-    const testLabel = isTest ? '\u{1F9EA} *TEST* \u{1F9EA}\n\n' : '';
-    const athensTime = new Date().toLocaleString('en-GB', {
-      timeZone: 'Europe/Athens',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const testLabel = isTest ? '\u{1F9EA} TEST\n\n' : '';
+    const who = visitorId || ip;
 
     // Locale derivation
-    const browserLanguage = (clientSignals?.language)
+    const browserLanguage = anon ? null : (clientSignals?.language)
       || (acceptLang.split(',')[0] || '').split(';')[0].trim()
       || null;
+    const deviceTz = !anon && typeof clientSignals?.timezone === 'string' ? clientSignals.timezone.slice(0, 60) : null;
 
     // --- EVENT: New Visitor ---
-    if (event === 'new_visit') {
+    // 'identify' is the same row, completed: the visitor accepted the visit
+    // memory after arriving. No card, George already has the arrival.
+    if (event === 'new_visit' || event === 'identify') {
       const source = classifySource(referrer);
       const sourceUrl = referrer || null;
 
@@ -504,12 +432,15 @@ export async function POST(request) {
       });
 
       // Check if we've seen this visitor before.
-      const isReturn = await hasPriorSession(visitorId);
+      const prior = (await priorSessions(visitorId)).filter((r) => r.session_id !== sessionId);
+      const isReturn = prior.length > 0;
+      const contactId = linkedContact(prior);
+      const client = contactId ? await helmRequestOf(contactId) : null;
 
       const looksLikeBot =
         !!machineAtArrival ||
         /bot|crawler|spider|scraper|headless|preview|monitor/i.test(ua) ||
-        (isReturn && (await returnsWithoutEverActing(visitorId)));
+        (isReturn && !contactId && returnsWithoutEverActing(prior));
 
       // Compute initial hot-score (mostly 0 — visit just started).
       const score = computeHotScore({
@@ -547,11 +478,13 @@ export async function POST(request) {
         ...baseRow,
         visitor_id: visitorId || null,
         is_return_visitor: isReturn,
+        ...(contactId ? { contact_id: contactId } : {}),
         region: decodedRegion || null,
         postal: decodedPostal || null,
         lat: lat ? Number(lat) : null,
         lng: lng ? Number(lng) : null,
-        timezone: tz || clientSignals?.timezone || null,
+        // The device's own clock. The IP's is the relay's behind Private Relay.
+        timezone: deviceTz || tz || null,
         locale: browserLanguage,
         languages: clientSignals?.languages || null,
         referrer_url: referrer || null,
@@ -560,11 +493,11 @@ export async function POST(request) {
         utm_campaign: attribution?.utm_campaign || null,
         utm_term: attribution?.utm_term || null,
         utm_content: attribution?.utm_content || null,
-        gclid: attribution?.gclid || null,
-        fbclid: attribution?.fbclid || null,
-        msclkid: attribution?.msclkid || null,
-        li_fat_id: attribution?.li_fat_id || null,
-        ttclid: attribution?.ttclid || null,
+        gclid: anon ? null : attribution?.gclid || null,
+        fbclid: anon ? null : attribution?.fbclid || null,
+        msclkid: anon ? null : attribution?.msclkid || null,
+        li_fat_id: anon ? null : attribution?.li_fat_id || null,
+        ttclid: anon ? null : attribution?.ttclid || null,
         device_tier: deviceTier,
         dpr: clientSignals?.dpr ?? null,
         cores: clientSignals?.cores ?? null,
@@ -615,6 +548,14 @@ export async function POST(request) {
         pricing_calendar_used: false,
       };
 
+      if (event === 'identify') {
+        // Only what was left out on arrival. The counters of the visit stay.
+        const keep = ['visitor_id', 'is_return_visitor', 'contact_id', 'city', 'region', 'postal', 'lat', 'lng', 'timezone', 'locale', 'languages', 'gclid', 'fbclid', 'msclkid', 'li_fat_id', 'ttclid', 'device_tier', 'dpr', 'cores', 'memory_gb', 'screen_w', 'screen_h', 'viewport_w', 'viewport_h', 'connection_type', 'save_data', 'prefers_dark', 'prefers_reduced_motion', 'touch_points', 'webgl_vendor', 'webgl_renderer', 'pdf_viewer', 'color_depth', 'tz_offset_min'];
+        const patch = Object.fromEntries(keep.filter((k) => extendedRow[k] !== undefined && extendedRow[k] !== null).map((k) => [k, extendedRow[k]]));
+        if (sessionId && visitorId) await updateCRMSession(sessionId, patch);
+        return Response.json({ ok: true }, { headers });
+      }
+
       const insertWithFallback = async () => {
         const firstTry = await writeToCRM('sessions', extendedRow);
         if (firstTry !== null) return firstTry;
@@ -627,25 +568,33 @@ export async function POST(request) {
         return Response.json({ ok: true, suppressed: 'bot' }, { headers });
       }
 
-      const card = testLabel + buildVisitorCard({
-        flag, country, city: decodedCity, region: decodedRegion, postal: decodedPostal, latLng,
-        device, deviceTier,
-        browser: uaParsed.browser, browserVersion: uaParsed.browser_version,
-        os: uaParsed.os, osVersion: uaParsed.os_version,
-        source, sourceUrl, attribution, locale: browserLanguage,
-        page,
-        athensTime,
-        ipEnrich,
-        hotScore: null, // first event — no real score yet
-        scoreLines: isReturn ? ['+2 return visitor'] : null,
+      const card = testLabel + arrivalCard({
+        client, page, flag, country, city: decodedCity, region: decodedRegion, anon,
         relay: isPrivateRelay({ network: `${ipEnrich?.company || ''} ${ipEnrich?.asn_name || ''}`, browser: uaParsed.browser }),
+        tz: deviceTz, source, attribution: anon ? { utm_source: attribution?.utm_source, utm_medium: attribution?.utm_medium, utm_campaign: attribution?.utm_campaign } : attribution,
+        icon: device.icon, device: device.type, browser: uaParsed.browser,
+        network: anon ? null : ipEnrich?.company || ipEnrich?.asn_name,
+        history: prior, sourceOf: (r) => r.referrer,
       });
 
-      const sendTg = await shouldFireTelegram('new_visit', ip);
+      // Someone George knows has a card of their own, once in six hours per
+      // client and not per device: the same person on two phones is one ping.
+      // Right after sending the form it is still the same visit.
+      const justWrote = client && Date.now() - Date.parse(client.created_at) < 30 * 60 * 1000;
+      const sendTg = justWrote ? false : client
+        ? await shouldFireTelegram('client_back', `c:${contactId}`)
+        : await shouldFireTelegram('new_visit', who);
       await Promise.allSettled([
-        sendTg ? sendTelegram(card) : Promise.resolve(),
+        sendTg ? sendTelegram(card, 'HTML') : Promise.resolve(),
         insertWithFallback(),
       ]);
+    }
+
+    // --- EVENT: the visitor withdrew the visit memory ---
+    // This visit stays as a count. What ties it to a browser goes.
+    if (event === 'forget' && sessionId) {
+      const gone = ['visitor_id', 'contact_id', 'city', 'region', 'postal', 'lat', 'lng', 'timezone', 'locale', 'languages', 'gclid', 'fbclid', 'msclkid', 'li_fat_id', 'ttclid', 'dpr', 'cores', 'memory_gb', 'screen_w', 'screen_h', 'viewport_w', 'viewport_h', 'webgl_vendor', 'tz_offset_min'];
+      await updateCRMSession(sessionId, Object.fromEntries(gone.map((k) => [k, null])));
     }
 
     // --- EVENT: Page View Update (aggregated, no Telegram) ---
@@ -722,6 +671,18 @@ export async function POST(request) {
         cta_clicks: current + 1,
         last_cta: cta,
       });
+      // A tap on WhatsApp, phone or email: the message that follows carries no
+      // trace of the visit, so George gets the visit next to it.
+      if (CONTACT_CTAS.includes(cta) && row && !machineReason(row)
+        && (await shouldFireTelegram('contact_tap', `${visitorId || sessionId}:${cta}`))) {
+        const client = row.contact_id ? await helmRequestOf(row.contact_id) : null;
+        await sendTelegram(testLabel + contactCard({
+          cta, page, client, flag, country, city: decodedCity, region: decodedRegion, anon,
+          relay: isPrivateRelay({ network: row.ip_company, browser: uaParsed.browser }),
+          source: row.referrer, attribution: { utm_source: row.utm_source, utm_campaign: row.utm_campaign },
+          yachts: row.yachts_viewed,
+        }), 'HTML');
+      }
     }
 
     // --- EVENT: Copy Event ---
@@ -766,40 +727,14 @@ export async function POST(request) {
       const score = computeHotScore(scoreInputs);
       const scoreLines = explainScore(scoreInputs);
 
-      const yachtList = (yachtsViewed || []).map(y => `  • ${y}`).join('\n');
-
       const source = classifySource(row?.referrer_url || referrer || '');
       const relay = isPrivateRelay({ network: `${ipEnrich?.company || ''} ${ipEnrich?.asn_name || ''}`, browser: uaParsed.browser });
-      const card = testLabel + [
-        `\u{1F525}\u{1F525}\u{1F525} *HOT LEAD DETECTED!*, Score ${score}`,
-        '',
-        ipEnrich?.company || ipEnrich?.asn_name
-          ? `\u{1F3E2} *Network:* ${ipEnrich.company || ipEnrich.asn_name}${ipEnrich.asn ? ` (${ipEnrich.asn})` : ''}`
-          : null,
-        relay
-          ? `${flag} *${country}* (city hidden by Private Relay)`
-          : `${flag} *${country}*${decodedCity ? ` (${decodedCity})` : ''}${decodedRegion ? ` · ${decodedRegion}` : ''}${latLng ? `  (${latLng})` : ''}`,
-        `${device.icon} ${device.type} · ${uaParsed.browser || ''}${uaParsed.browser_version ? ' ' + uaParsed.browser_version : ''}${browserLanguage ? ' · ' + browserLanguage : ''}${(row?.device_tier || deviceTier) !== 'unknown' ? `, *${row?.device_tier || deviceTier} device*` : ''}`,
-        '',
-        `\u{1F517} *Source:* ${source}`,
-        `⏱ *Time on site:* ${formatDuration(sanitisedTimeOnSite)}${typeof activeSeconds === 'number' ? `  (active ${formatDuration(activeSeconds)})` : ''}`,
-        '',
-        `\u{1F6A2} *Yachts viewed (${(yachtsViewed || []).length}${premiumViews ? `, ${premiumViews} premium` : ''}):*`,
-        yachtList || '  (none)',
-        '',
-        `\u{1F3AF} *Score breakdown:*`,
-        ...scoreLines.map(l => `  ${l}`),
-        '',
-        (row?.pages_visited || []).length
-          ? `\u{1F9ED} *Trail:* ${(row.pages_visited || []).slice(-6).join(' \u2192 ')}`
-          : null,
-        (yachtsViewed || []).length
-          ? `\u{1F517} *Open the yacht:* https://georgeyachts.com/yachts/${String(yachtsViewed[yachtsViewed.length - 1]).toLowerCase().replace(/\s+/g, '-')}`
-          : null,
-        `\u{1F4CA} *Live view:* gy-command \u2192 /dashboard/visitors`,
-        '',
-        `\u{1F3AF} _A concierge card just offered them WhatsApp or a one-field email. If a form or WhatsApp arrives in the next minutes, it is THIS person - answer first, win the week._`,
-      ].filter(Boolean).join('\n');
+      const client = row?.contact_id ? await helmRequestOf(row.contact_id) : null;
+      const card = testLabel + hotCard({
+        client, score, flag, country, city: decodedCity, region: decodedRegion, relay, anon, tz: deviceTz,
+        source, attribution, seconds: sanitisedTimeOnSite, yachts: yachtsViewed || [], premium: premiumViews,
+        trail: row?.pages_visited || [], reasons: scoreLines,
+      });
 
       const hotLeadDesc = `${country}${decodedCity && !relay ? ` (${decodedCity})` : ''}, ${formatDuration(sanitisedTimeOnSite)}, ${(yachtsViewed || []).length} yachts (${premiumViews} premium), score ${score}${ipEnrich?.company ? `, ${ipEnrich.company}` : ''}`;
       // 2026-11-06: no hot-lead alert for a machine (a crawler that walks
@@ -808,9 +743,9 @@ export async function POST(request) {
       const hotByMachine = row
         ? !!machineReason({ ...row, time_on_site: sanitisedTimeOnSite, active_seconds: activeSeconds ?? row.active_seconds })
         : false;
-      const sendTg = !hotByMachine && (await shouldFireTelegram('hot_lead', ip));
+      const sendTg = !hotByMachine && (await shouldFireTelegram('hot_lead', who));
       await Promise.allSettled([
-        sendTg ? sendTelegram(card) : Promise.resolve(),
+        sendTg ? sendTelegram(card, 'HTML') : Promise.resolve(),
         updateCRMSession(sessionId, {
           is_hot_lead: true,
           hot_score: score,
@@ -952,7 +887,9 @@ export async function POST(request) {
     }
 
     // --- EVENT: Session End ---
-    if (event === 'session_end') {
+    // 'session_pause' (the page went to the background) saves the same numbers
+    // and says nothing: on a phone it is often the last thing we hear.
+    if (event === 'session_end' || event === 'session_pause') {
       const premiumViews = await countPremiumViews(Array.isArray(yachtSlugs) ? yachtSlugs : []);
       const row = await getCRMSession(sessionId);
       const sanitisedTimeOnSite = sanitizeTimeOnSite(timeOnSite, activeSeconds);
@@ -973,24 +910,6 @@ export async function POST(request) {
         printEvents: tallies?.print_events ?? row?.print_events ?? 0,
       };
       const finalScore = computeHotScore(finalScoreInputs);
-
-      const yachtList = (yachtsViewed || []).length > 0
-        ? (yachtsViewed || []).map(y => `  • ${y}`).join('\n')
-        : '  (none)';
-
-      const msg = testLabel + [
-        `\u{1F44B} *Visitor Left*, final score ${finalScore}`,
-        '',
-        isPrivateRelay({ network: row?.ip_company, browser: uaParsed.browser })
-          ? `${flag} *${country}* (city hidden by Private Relay)`
-          : `${flag} *${country}*${decodedCity ? ` (${decodedCity})` : ''}`,
-        `${device.icon} ${device.type}`,
-        `⏱ *Session:* ${formatDuration(sanitisedTimeOnSite)}${typeof activeSeconds === 'number' ? `  (active ${formatDuration(activeSeconds)})` : ''}`,
-        `\u{1F4C4} *Pages:* ${body.pagesVisited || 1}`,
-        '',
-        `\u{1F6A2} *Yachts viewed${premiumViews ? ` (${premiumViews} premium)` : ''}:*`,
-        yachtList,
-      ].join('\n');
 
       // Mouse-entropy summary — populated by VisitorTracker when the
       // tab unloads. Stored so dashboard can flag bot-like scroll
@@ -1025,8 +944,13 @@ export async function POST(request) {
             mouse_samples: mouseEntropy?.samples ?? row.mouse_samples,
           })
         : false;
-      if (sanitisedTimeOnSite > 30 && !leftByMachine && (await shouldFireTelegram('session_end', ip))) {
-        await sendTelegram(msg);
+      if (event === 'session_end' && sanitisedTimeOnSite > 30 && !leftByMachine && (await shouldFireTelegram('session_end', who))) {
+        const client = row?.contact_id ? await helmRequestOf(row.contact_id) : null;
+        await sendTelegram(testLabel + leftCard({
+          client, score: finalScore, flag, country, city: decodedCity, region: decodedRegion, anon,
+          relay: isPrivateRelay({ network: row?.ip_company, browser: uaParsed.browser }),
+          seconds: sanitisedTimeOnSite, pages: body.pagesVisited || 1, yachts: yachtsViewed || [],
+        }), 'HTML');
       }
     }
 

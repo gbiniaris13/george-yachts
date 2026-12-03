@@ -84,8 +84,10 @@ const PrivacyPolicy = () => {
           <ul className="list-disc pl-5 space-y-2 mt-4" style={{ color: "rgba(248, 245, 240,0.5)" }}>
             <li>
               <strong className="text-white">Inquiry form:</strong> your name,
-              email, phone number, number of guests, indicative budget, and the
-              content of your message.
+              email, phone number, number of guests, dates, indicative budget,
+              any yacht you have in mind, and the content of your message. We
+              keep only what you send. If you press Send and the sending fails,
+              what you wrote may still reach us, so that your request is not lost.
             </li>
             <li>
               <strong className="text-white">Newsletter signup:</strong> your
@@ -96,19 +98,70 @@ const PrivacyPolicy = () => {
               name, email, and scheduling details.
             </li>
             <li>
-              <strong className="text-white">Automatically:</strong> IP address,
-              device/browser information, and usage data - for non-essential
-              analytics, only with your consent (see our{" "}
+              <strong className="text-white">Ask George, our AI assistant:</strong>{" "}
+              the messages you write. Please do not include sensitive information.
+            </li>
+            <li>
+              <strong className="text-white">If you charter with us:</strong> the
+              documents a charter agreement requires, which may include a
+              passport copy, and your preferences for the week on board. We share
+              them only with those who need them to prepare and carry out your
+              charter.
+            </li>
+            <li>
+              <strong className="text-white">Every visit, anonymously:</strong>{" "}
+              our hosting provider processes your IP address to deliver pages and
+              keep the Site secure, and we use it for a short time to tell people
+              from automated traffic. We count the visit: the country, the pages,
+              the website that brought you, the type of device and browser, the
+              network and the time. The count carries no name and no identifier of
+              yours, keeps no IP address and stores nothing on your device.
+            </li>
+            <li>
+              <strong className="text-white">Visit memory:</strong> a random
+              identifier stored on your device, the pages and yachts you view and
+              the time spent, the website or campaign that brought you, your
+              device, browser, language and time zone, and your approximate
+              location worked out from your IP address. In the European Union, the
+              European Economic Area, the United Kingdom and Switzerland, and
+              wherever your browser sends the Global Privacy Control signal, visit
+              memory starts only if you accept it. Elsewhere it is on until you
+              decline it, which you can do in the banner or at any time from
+              "Cookie settings" in the footer.
+            </li>
+            <li>
+              <strong className="text-white">Site statistics:</strong> Google
+              Analytics 4 and Microsoft Clarity, only with your consent, wherever
+              you are (see our{" "}
               <a href="/cookie-policy" className="text-[#DAA110] hover:underline">Cookie Policy</a>).
             </li>
           </ul>
           <p className="mt-4">
+            <strong className="text-white">When you write to us.</strong> If visit
+            memory is on, the pages and yachts you viewed travel with your request,
+            and your earlier and later visits from the same browser are shown
+            beside it, so that George can see what interests you and recognise you
+            when you return. If you have not answered the banner and visit memory is
+            off, your request carries only the pages of that one visit. If you
+            declined, it carries only the page it was sent from and any campaign tag
+            in that page's address. Your request is treated exactly the same way in
+            every case. We do not fingerprint your device, we do not follow you on
+            other websites, and what we learn from your visit is never shown to
+            yacht owners, agents or anyone outside our house.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">When we write to you.</strong> Emails and
+            proposals we send about your charter may tell us whether they were
+            opened and whether a link was followed. We use this only to time our
+            replies. You can ask us to stop, or block remote images in your mail
+            program.
+          </p>
+          <p className="mt-4">
             We do not intentionally collect special categories of data (GDPR
             Art. 9). Please do not include health, political, or other sensitive
-            information in free-text fields. Where a charter proceeds, any
-            identity or compliance documentation is handled offline by the
-            relevant central agent or owner under the charter agreement, not
-            collected through this Site.
+            information in free-text fields. Where you choose to share an allergy
+            or a dietary need for your charter, we use it only to keep you safe and
+            comfortable on board.
           </p>
         </Section>
 
@@ -129,6 +182,17 @@ const PrivacyPolicy = () => {
               only after you opt in.
             </li>
             <li>
+              <strong className="text-white">Visit memory, and showing it beside your request</strong>{" "}
+              - Art. 6(1)(a) (consent) where we ask first; elsewhere Art. 6(1)(f)
+              (our legitimate interest in answering you well), which you may object
+              to at any time by declining.
+            </li>
+            <li>
+              <strong className="text-white">The anonymous count of visits, and email open and click information</strong>{" "}
+              - Art. 6(1)(f) (legitimate interests), which you may object to at any
+              time.
+            </li>
+            <li>
               <strong className="text-white">Site security</strong> (Google
               reCAPTCHA, Cloudflare) and prompt internal lead notification to
               our broker (Telegram) - Art. 6(1)(f) (legitimate interests),
@@ -142,8 +206,10 @@ const PrivacyPolicy = () => {
             </li>
           </ul>
           <p className="mt-4">
-            We do not carry out automated decision-making or profiling that
-            produces legal effects.
+            Visit memory may be used to give a simple indication of interest, which
+            only George reads. We make no automated decisions with legal or
+            similarly significant effects, and we do not price or refuse a charter
+            on that basis.
           </p>
         </Section>
 
@@ -157,7 +223,13 @@ const PrivacyPolicy = () => {
           </p>
           <ul className="list-disc pl-5 space-y-2 mt-4" style={{ color: "rgba(248, 245, 240,0.5)" }}>
             <li><strong className="text-white">Vercel</strong> - website hosting</li>
+            <li><strong className="text-white">Supabase</strong> - database and file storage</li>
+            <li><strong className="text-white">Upstash</strong> - short-term storage and counters</li>
             <li><strong className="text-white">Sanity</strong> - content management</li>
+            <li><strong className="text-white">Google Workspace</strong> - email</li>
+            <li><strong className="text-white">Google (Gemini)</strong> - the AI model behind Ask George and some internal drafting</li>
+            <li><strong className="text-white">IPinfo / ipapi</strong> - the network and approximate place of an IP address, also to keep automated traffic out of our counts</li>
+            <li><strong className="text-white">Mapbox</strong> - maps</li>
             <li><strong className="text-white">Resend</strong> - transactional and newsletter email delivery</li>
             <li><strong className="text-white">Google Analytics 4</strong> - website analytics (consent-gated)</li>
             <li><strong className="text-white">Microsoft Clarity</strong> - heatmaps and session analytics (consent-gated)</li>
@@ -178,6 +250,8 @@ const PrivacyPolicy = () => {
         <Section number={5} title="How long we keep your data">
           <ul className="list-disc pl-5 space-y-2 mt-2" style={{ color: "rgba(248, 245, 240,0.5)" }}>
             <li>Inquiries where no charter proceeds: up to <strong className="text-white">24 months</strong> from last contact.</li>
+            <li>Visit memory: up to <strong className="text-white">24 months</strong>; on your device, at most 14 months. Daily totals that identify no one may be kept longer.</li>
+            <li>Email open and click information: with the inquiry, up to 24 months.</li>
             <li>Where a charter is arranged: for the duration of the relationship plus the period required to meet tax and legal obligations.</li>
             <li>Newsletter email: until you unsubscribe; inactive subscribers are pruned after 24 months.</li>
             <li>Analytics (GA4): 14 months. Microsoft Clarity recordings: 30 days.</li>
@@ -198,7 +272,8 @@ const PrivacyPolicy = () => {
             <a href="/privacy/delete" className="text-[#DAA110] hover:underline">georgeyachts.com/privacy/delete</a>{" "}
             or email{" "}
             <ObfuscatedEmail className="text-[#DAA110] hover:underline" />. We
-            respond within one month.
+            respond within one month. Erasure covers your visit memory as well as
+            your inquiry.
           </p>
           <p className="mt-4">
             <strong className="text-white">California residents:</strong> while
@@ -214,9 +289,9 @@ const PrivacyPolicy = () => {
           <p>
             We use cookies and similar technologies as described in our{" "}
             <a href="/cookie-policy" className="text-[#DAA110] hover:underline">Cookie Policy</a>.
-            Non-essential cookies (analytics, session analysis) are set only
-            after you give consent via our cookie banner, which you can change
-            at any time.
+            Analytics and session analysis are used only after you give consent.
+            Visit memory follows the rule in section 2. You can change your choice
+            at any time from "Cookie settings" in the footer.
           </p>
         </Section>
 
@@ -273,7 +348,7 @@ const PrivacyPolicy = () => {
         <div className="mt-32 pt-16 text-center" style={{ borderTop: "1px solid rgba(218, 161, 16,0.1)" }}>
           <div className="w-8 h-px mx-auto mb-8" style={{ background: "linear-gradient(90deg, transparent, #DAA110, transparent)" }} />
           <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: "10px", letterSpacing: "0.3em", color: "rgba(248, 245, 240,0.2)", textTransform: "uppercase" }}>
-            Last Updated: June 2026
+            Last Updated: December 2026
           </p>
         </div>
       </div>

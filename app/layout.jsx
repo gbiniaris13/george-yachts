@@ -781,6 +781,7 @@ export default async function RootLayout({ children }) {
           // <CookieConsent />. If they already consented (prior visit), grant
           // immediately from the stored decision. The banner calls
           // gtag('consent','update',...) on Accept (see lib/consent.js).
+          // Advertising permissions are never granted (2026-12-03).
           gtag('consent', 'default', {
             analytics_storage: 'denied',
             ad_storage: 'denied',
@@ -790,13 +791,8 @@ export default async function RootLayout({ children }) {
           });
           try {
             var __c = JSON.parse(localStorage.getItem('gy_cookie_consent') || 'null');
-            if (__c && __c.version === 1 && __c.analytics) {
-              gtag('consent', 'update', {
-                analytics_storage: 'granted',
-                ad_storage: 'granted',
-                ad_user_data: 'granted',
-                ad_personalization: 'granted'
-              });
+            if (__c && __c.analytics === true) {
+              gtag('consent', 'update', { analytics_storage: 'granted' });
             }
           } catch (e) {}
           gtag('config', 'G-CM483Z0JT5');

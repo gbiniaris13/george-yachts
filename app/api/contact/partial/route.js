@@ -6,19 +6,22 @@ import { cleanYachtInMind } from "@/lib/yachtInMind";
 
 export const dynamic = "force-dynamic";
 
-// 2026-08-23 — the rescue net. 123 people started the contact form
-// in 12 weeks and only 21 sent it. When a visitor leaves the page
-// with a name and a reachable email or phone already typed, the
-// browser beacons whatever was filled here, once per session. George
-// gets the unfinished brief on Telegram + email and the visitor
-// becomes a CRM contact instead of a ghost. Never called on a
-// completed submission.
+// 2026-08-23, the rescue net, narrowed on 2026-12-03 (see BROKEN_SEND): a
+// brief the client sent and that did not go through reaches George anyway.
+// Never called on a completed submission.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function phoneDigits(v) {
   return (v || "").replace(/\D/g, "");
 }
+
+// 2026-12-03 (George): we keep only what a client sends. A form that was never
+// sent is not collected any more. The one case left is the client who DID press
+// Send and the send broke on the way (server error, no network): that brief is
+// theirs to us, and forms never lose leads. Pages cached before this change
+// still beacon unfinished forms; they end here, unread and unstored.
+const BROKEN_SEND = /^(http_\d{3}|network_error|in_flight|recaptcha_(timeout|error))$/;
 
 export async function POST(request) {
   const headers = { "Cache-Control": "no-cache, no-store, must-revalidate" };
@@ -39,6 +42,10 @@ export async function POST(request) {
   try {
     // Honeypot: bots that autofill the hidden field get a silent 200
     if (payload.website && payload.website.trim() !== "") {
+      return NextResponse.json({ ok: true }, { status: 200, headers });
+    }
+
+    if (!(Number(payload.submit_attempts) > 0) || !BROKEN_SEND.test(String(payload.last_submit_error || ""))) {
       return NextResponse.json({ ok: true }, { status: 200, headers });
     }
 
@@ -108,12 +115,12 @@ export async function POST(request) {
     const brief = fields.join("\n");
 
     const telegramText = [
-      `✍️ *Unfinished brief rescued*`,
-      `_Visitor left the contact form without sending. What they had typed:_`,
+      `⚠️ *A brief that failed to send*`,
+      `_The client pressed Send and it did not go through. What they wrote:_`,
       ``,
       brief,
       ``,
-      `_Reach out personally, they were mid-way to asking for a yacht._`,
+      `_Reach out personally, they asked for a yacht and the form let them down._`,
     ].join("\n");
 
     const results = await Promise.allSettled([
@@ -124,12 +131,12 @@ export async function POST(request) {
       (async () => {
         const { emailGeorge } = await import("@/lib/notifyGeorge");
         await emailGeorge({
-          subject: `[Unfinished Brief] ${name || email || phone} started the form and left`,
+          subject: `[Failed Send] ${name || email || phone} pressed Send and it did not go through`,
           html: `
-            <h3>Unfinished contact form brief</h3>
-            <p>The visitor left the page without submitting. Everything they had typed:</p>
+            <h3>A brief that failed to send</h3>
+            <p>The client pressed Send and it did not go through. What they wrote:</p>
             <p style="white-space: pre-line;">${brief.replace(/</g, "&lt;")}</p>
-            <p><em>They were mid-way to asking for a yacht. A personal note from George usually lands well here.</em></p>
+            <p><em>They asked for a yacht. A personal note from George is due.</em></p>
           `,
           replyTo: validEmail ? email : undefined,
         });
@@ -140,7 +147,7 @@ export async function POST(request) {
         phone: phone || null,
         country: payload.country ? String(payload.country).slice(0, 100) : null,
         source: "website_form_partial",
-        description: `Unfinished contact form brief (rescued on page exit)\n${brief}`,
+        description: `Contact form brief that failed to send (rescued)\n${brief}`,
         metadata: { rescued: true },
       }),
     ]);

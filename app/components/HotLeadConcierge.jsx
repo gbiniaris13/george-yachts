@@ -14,6 +14,7 @@
 //   2. Leave one field (email) and George reaches out personally
 import { useEffect, useRef, useState } from "react";
 import { collectVisitorContext } from "@/lib/visitorContext";
+import FormVisitNote from "@/app/components/FormVisitNote";
 import { REQUIRED_NOTE, SEND_FAILED_MESSAGE, firstContactError } from "@/lib/requiredContact";
 
 const GOLD = "#DAA110";
@@ -273,6 +274,7 @@ export default function HotLeadConcierge({ signal }) {
             >
               {sending ? "…" : "Send"}
             </button>
+            <FormVisitNote style={{ fontSize: 10.5 }} />
           </form>
         </>
       )}

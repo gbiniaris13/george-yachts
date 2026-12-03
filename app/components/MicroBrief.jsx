@@ -15,6 +15,7 @@
 import { useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { collectVisitorContext } from "@/lib/visitorContext";
+import FormVisitNote from "@/app/components/FormVisitNote";
 import { REQUIRED_NOTE, firstContactError } from "@/lib/requiredContact";
 import { YACHT_IN_MIND, cleanYachtInMind } from "@/lib/yachtInMind";
 
@@ -316,6 +317,7 @@ export default function MicroBrief({ variant = "inline", context = "", heading, 
             >
               {REQUIRED_NOTE}
             </p>
+            <FormVisitNote style={{ margin: 0 }} />
             {fieldError && (
               <p
                 role="alert"

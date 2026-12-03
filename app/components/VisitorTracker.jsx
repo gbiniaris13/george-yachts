@@ -27,36 +27,18 @@
 // continue to work. If any API key is missing, the corresponding
 // enrichment silently no-ops.
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   captureAttribution,
   collectClientSignals,
-  collectAudioFingerprint,
 } from '@/lib/visitor-signals';
-import { recordPageInTrail } from '@/lib/visitorContext';
+import { recordPageInTrail, recordYachtInHistory } from '@/lib/visitorContext';
+import { onVisitMode, resolveVisitMode, visitGet, visitMode, visitSet, visitorId } from '@/lib/visitMode';
 
 const SESSION_KEY = 'gy-tracker-session';
 const YACHT_HISTORY_KEY = 'gy-view-history';
 const HOT_LEAD_SHOWN_KEY = 'gy-hot-lead-shown';
-const VISITOR_ID_KEY = 'gy-visitor-id'; // persistent across sessions for return-visitor detection
-
-function getOrCreateVisitorId() {
-  try {
-    let id = localStorage.getItem(VISITOR_ID_KEY);
-    if (!id) {
-      id =
-        (typeof crypto !== 'undefined' && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : Math.random().toString(36).slice(2) + Date.now().toString(36);
-      localStorage.setItem(VISITOR_ID_KEY, id);
-    }
-    return id;
-  } catch {
-    return null;
-  }
-}
-
 // Hot lead client-side thresholds (server has the FINAL say via
 // the weighted score — these are just early-fire triggers).
 const HOT_LEAD_UNIQUE_YACHTS = 3;     // 3+ different yachts
@@ -65,7 +47,7 @@ const HOT_LEAD_TIME_SECONDS = 300;     // 5+ minutes on site
 
 function getSession() {
   try {
-    const stored = sessionStorage.getItem(SESSION_KEY);
+    const stored = visitGet(SESSION_KEY, 'sessionStorage');
     if (stored) return JSON.parse(stored);
   } catch {}
   return null;
@@ -73,13 +55,13 @@ function getSession() {
 
 function saveSession(session) {
   try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    visitSet(SESSION_KEY, JSON.stringify(session), 'sessionStorage');
   } catch {}
 }
 
 function getYachtHistory() {
   try {
-    return JSON.parse(localStorage.getItem(YACHT_HISTORY_KEY) || '[]');
+    return JSON.parse(visitGet(YACHT_HISTORY_KEY) || '[]');
   } catch { return []; }
 }
 
@@ -93,8 +75,10 @@ function getYachtHistory() {
 const COALESCE_MS = 5000;
 let lastBeaconAt = 0;
 let lastBeaconKey = '';
-async function sendBeacon(data) {
+async function sendBeacon(payload) {
   try {
+    // `anon` tells the server how little it may keep (lib/visitMode.js).
+    const data = { ...payload, anon: visitMode() !== 'full' };
     // Deduplicate noisy events. session_end / hot_lead / new_visit
     // are allowed through; only page_view + scroll_depth heartbeats coalesce.
     if (data?.event === 'page_view') {
@@ -190,8 +174,46 @@ export default function VisitorTracker({ onHotLead }) {
     idleGaps: 0,       // gaps >1.5s — humans pause to read
   });
 
-  // Initialize session on mount
+  // The page the current stretch of active seconds belongs to.
+  const dwellRef = useRef({ path: null, from: 0 });
+  // True once lib/visitMode.js knows what this browser may remember. Nothing
+  // is written, read or sent before that.
+  const [ready, setReady] = useState(false);
+
+  // Initialize session once the mode is known
   useEffect(() => {
+    let alive = true;
+    resolveVisitMode().then(() => {
+      if (!alive) return;
+      startSession();
+      setReady(true);
+    });
+    // The visitor changed their mind while reading.
+    const stop = onVisitMode((next, before) => {
+      const session = sessionRef.current;
+      if (!session || before === null) return;
+      if (next === 'full') {
+        session.attribution = captureAttribution() || session.attribution;
+        session.clientSignals = collectClientSignals() || {};
+        saveSession(session);
+        sendBeacon({
+          event: 'identify',
+          sessionId: session.id,
+          visitorId: visitorId(),
+          page: window.location.pathname,
+          referrer: session.referrer,
+          attribution: session.attribution,
+          client: session.clientSignals,
+        });
+      } else {
+        sendBeacon({ event: 'forget', sessionId: session.id });
+      }
+    });
+    return () => { alive = false; stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function startSession() {
     let session = getSession();
     const isNew = !session;
 
@@ -203,7 +225,7 @@ export default function VisitorTracker({ onHotLead }) {
       const clientSignals = collectClientSignals() || {};
 
       session = {
-        id: Math.random().toString(36).substring(2, 10),
+        id: Math.random().toString(36).substring(2, 10) + Math.random().toString(36).substring(2, 6),
         startTime: Date.now(),
         pages: [],
         yachtsViewed: [],
@@ -228,24 +250,19 @@ export default function VisitorTracker({ onHotLead }) {
       sendBeacon({
         event: 'new_visit',
         sessionId: session.id,
-        visitorId: getOrCreateVisitorId(),
+        visitorId: visitorId(),
         page: pathname,
         referrer: document.referrer || '',
         attribution,
         client: clientSignals,
         isTest: false,
       });
-
-      // Audio fingerprint is async — fire-and-forget, hash lands in
-      // sessionStorage so subsequent beacons attach it automatically
-      // via collectClientSignals().audio_sig.
-      collectAudioFingerprint().catch(() => null);
     }
 
     sessionRef.current = session;
     startTimeRef.current = session.startTime;
-    hotLeadTriggeredRef.current = !!sessionStorage.getItem(HOT_LEAD_SHOWN_KEY);
-  }, []);
+    hotLeadTriggeredRef.current = !!visitGet(HOT_LEAD_SHOWN_KEY, 'sessionStorage');
+  }
 
   // Track page changes
   useEffect(() => {
@@ -258,7 +275,10 @@ export default function VisitorTracker({ onHotLead }) {
       session.pages.push(pathname);
     }
     // The last pages, with titles, for the inquiry forms (lib/visitorContext).
-    recordPageInTrail(pathname);
+    // With them goes how long the page before this one was on screen.
+    const activeNow = focusRef.current.active;
+    recordPageInTrail(pathname, dwellRef.current.path ? activeNow - dwellRef.current.from : 0);
+    dwellRef.current = { path: pathname, from: activeNow };
 
     // High-intent surface classification — boolean flags fed into
     // hot-score on the server side.
@@ -276,6 +296,8 @@ export default function VisitorTracker({ onHotLead }) {
       const history = getYachtHistory();
       const yachtInfo = history.find(h => h.slug === slug);
       const yachtName = yachtInfo?.name || slug.replace(/-/g, ' ');
+
+      recordYachtInHistory(yachtName, slug);
 
       // Track unique yachts
       if (!session.yachtsViewed.includes(yachtName)) {
@@ -324,14 +346,15 @@ export default function VisitorTracker({ onHotLead }) {
 
     // Check hot lead conditions
     checkHotLead(session);
-  }, [pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, ready]);
 
   // Check hot lead thresholds (client-side gate — server still
   // computes the authoritative weighted score and may upgrade a
   // visitor based on signals the client never sees).
   const checkHotLead = useCallback((session) => {
     if (hotLeadTriggeredRef.current) return;
-    if (sessionStorage.getItem(HOT_LEAD_SHOWN_KEY)) return;
+    if (visitGet(HOT_LEAD_SHOWN_KEY, 'sessionStorage')) return;
 
     const uniqueYachts = session.yachtsViewed.length;
     const maxViewsOnSame = Math.max(0, ...Object.values(session.yachtViewCounts || {}));
@@ -345,12 +368,13 @@ export default function VisitorTracker({ onHotLead }) {
 
     if (isHot) {
       hotLeadTriggeredRef.current = true;
-      sessionStorage.setItem(HOT_LEAD_SHOWN_KEY, 'true');
+      visitSet(HOT_LEAD_SHOWN_KEY, 'true', 'sessionStorage');
 
       // Notify Telegram
       sendBeacon({
         event: 'hot_lead',
         sessionId: session.id,
+        visitorId: visitorId(),
         yachtsViewed: session.yachtsViewed,
         yachtSlugs: Object.keys(session.yachtViewCounts || {}),
         timeOnSite: Math.round(timeOnSite),
@@ -520,6 +544,7 @@ export default function VisitorTracker({ onHotLead }) {
       sendBeacon({
         event: 'cta_click',
         sessionId: session.id,
+        visitorId: visitorId(),
         page: pathname,
         cta,
         isTest: false,
@@ -626,26 +651,10 @@ export default function VisitorTracker({ onHotLead }) {
       sessionRef.current = session;
       saveSession(session);
 
-      // Capture the selected text (truncated). Strong intent signal —
-      // a visitor highlighting "Aphrodite 38m 8 guests" is researching
-      // properly. NO email/phone scraping (server-side guard strips
-      // any obvious PII).
-      let selectedText = null;
-      try {
-        const sel = window.getSelection?.();
-        if (sel) {
-          selectedText = String(sel.toString() || '').trim().slice(0, 500);
-          if (!selectedText) selectedText = null;
-        }
-      } catch {
-        // ignore
-      }
-
       sendBeacon({
         event: 'copy_event',
         sessionId: session.id,
         page: pathname,
-        copyText: selectedText,
         isTest: false,
       });
     };
@@ -670,11 +679,19 @@ export default function VisitorTracker({ onHotLead }) {
     };
   }, [pathname]);
 
-  // Send session end on page unload
+  // The end of the visit. iOS never sends beforeunload reliably (in 411
+  // iPhone visits it arrived 0 times), so the numbers are saved whenever the
+  // page goes to the background ('session_pause', no message to George) and
+  // the visit ends on pagehide, which every browser sends.
   useEffect(() => {
-    const handleUnload = () => {
+    const report = (event) => {
       const session = sessionRef.current;
       if (!session) return;
+      // Seconds since the last five-second tick count too.
+      const f = focusRef.current;
+      const now = Date.now();
+      if (f.visible) f.active += (now - f.lastTickAt) / 1000; else f.hidden += (now - f.lastTickAt) / 1000;
+      f.lastTickAt = now;
       const timeOnSite = Math.round((Date.now() - session.startTime) / 1000);
 
       // Mouse entropy summary — variance proxies for bot detection.
@@ -697,8 +714,9 @@ export default function VisitorTracker({ onHotLead }) {
       }
 
       sendBeacon({
-        event: 'session_end',
+        event,
         sessionId: session.id,
+        visitorId: visitorId(),
         yachtsViewed: session.yachtsViewed,
         yachtSlugs: Object.keys(session.yachtViewCounts || {}),
         timeOnSite,
@@ -724,25 +742,16 @@ export default function VisitorTracker({ onHotLead }) {
       });
     };
 
-    window.addEventListener('beforeunload', handleUnload);
-    return () => window.removeEventListener('beforeunload', handleUnload);
+    const onEnd = () => report('session_end');
+    const onPause = () => { if (document.visibilityState === 'hidden') report('session_pause'); };
+    window.addEventListener('pagehide', onEnd);
+    document.addEventListener('visibilitychange', onPause);
+    return () => {
+      window.removeEventListener('pagehide', onEnd);
+      document.removeEventListener('visibilitychange', onPause);
+    };
   }, []);
 
   // This component renders nothing — it's purely logic
   return null;
-}
-
-// Export utility for manually tracking yacht views from yacht page components
-export function trackYachtPageView(name, slug) {
-  try {
-    // Update the gy-view-history in localStorage
-    const history = JSON.parse(localStorage.getItem(YACHT_HISTORY_KEY) || '[]');
-    const filtered = history.filter(h => h.slug !== slug);
-    filtered.unshift({ name, slug, time: Date.now() });
-    localStorage.setItem(YACHT_HISTORY_KEY, JSON.stringify(filtered.slice(0, 20)));
-
-    // Update visit count
-    const visits = parseInt(localStorage.getItem('gy-visit-count') || '0') + 1;
-    localStorage.setItem('gy-visit-count', String(visits));
-  } catch {}
 }

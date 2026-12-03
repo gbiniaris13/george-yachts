@@ -12,6 +12,8 @@
 // came from is known without asking.
 
 import { useState } from "react";
+import { collectVisitorContext } from "@/lib/visitorContext";
+import FormVisitNote from "@/app/components/FormVisitNote";
 import {
   REQUIRED_NOTE,
   SEND_FAILED_MESSAGE,
@@ -105,6 +107,7 @@ export default function InstagramEnquiry() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           source: "instagram",
+          visitor_context: collectVisitorContext(),
           name: f.name.trim(),
           email: f.email.trim(),
           phone: f.phone.trim(),
@@ -209,6 +212,7 @@ export default function InstagramEnquiry() {
       <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: 12, lineHeight: 1.6, color: "rgba(248,245,240,0.5)", margin: 0, textAlign: "center" }}>
         I read every brief myself and reply within 24 hours.
       </p>
+      <FormVisitNote style={{ margin: 0, textAlign: "center", color: "rgba(248,245,240,0.5)" }} />
     </form>
   );
 }

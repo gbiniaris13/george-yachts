@@ -32,6 +32,7 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { collectVisitorContext } from '@/lib/visitorContext';
+import FormVisitNote from '@/app/components/FormVisitNote';
 import { REQUIRED_NOTE, firstContactError } from '@/lib/requiredContact';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -835,6 +836,7 @@ function ContactStep({ contact, setContact, onBack, onSubmit, submitting, error,
       >
         George personally reviews every submission. Reply within 24 hours.
       </p>
+      <FormVisitNote />
     </form>
   );
 }

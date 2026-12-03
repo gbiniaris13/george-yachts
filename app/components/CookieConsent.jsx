@@ -9,13 +9,17 @@
 //     analytics_storage:'denied') + the consent-gated MicrosoftClarity.
 //   • "Accept" and "Decline" have EQUAL prominence (same size/weight),
 //     no pre-ticked boxes, no cookie wall, no "scrolling = consent".
-//   • Granular: a Preferences panel with a real Analytics toggle.
+//   • Granular: a Preferences panel, one switch per purpose, all off.
+//   • 2026-12-03: our own visit memory is asked for by name. The sentence
+//     follows lib/visitMode.js: where the answer must come first it says
+//     "with your consent", elsewhere it says what happens and how to stop it.
 //   • Re-openable anytime via the footer "Cookie settings" link
 //     (window.gyOpenCookieSettings).
 // Restrained luxury styling to fit the brand - not a loud nag.
 
 import { useEffect, useRef, useState } from "react";
 import { getConsent, setConsent } from "@/lib/consent";
+import { onVisitMode, resolveVisitMode, visitMode } from "@/lib/visitMode";
 
 const GOLD = "#DAA110";
 const NAVY = "#0D1B2A";
@@ -23,13 +27,26 @@ const NAVY = "#0D1B2A";
 export default function CookieConsent() {
   const [open, setOpen] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
-  const [analytics, setAnalytics] = useState(true); // default toggle position in prefs
+  const [analytics, setAnalytics] = useState(false); // nothing is ticked in advance
+  const [memory, setMemory] = useState(false);
+  // Remembered already, because no answer is needed first where they are.
+  const [remembering, setRemembering] = useState(false);
+
+  useEffect(() => {
+    const read = () => setRemembering(visitMode() === "full");
+    resolveVisitMode().then(read);
+    return onVisitMode(read);
+  }, []);
 
   useEffect(() => {
     // Show only if no decision for the current consent version.
     if (!getConsent()) setOpen(true);
     // Expose a re-opener for the footer "Cookie settings" link.
     window.gyOpenCookieSettings = () => {
+      // Opened again from the footer, the switches show what is true now.
+      const c = getConsent();
+      setAnalytics(!!c?.analytics);
+      setMemory(c ? !!c.memory : visitMode() === "full");
       setShowPrefs(true);
       setOpen(true);
     };
@@ -107,8 +124,8 @@ export default function CookieConsent() {
     };
   }, [open, showPrefs]);
 
-  const decide = (analyticsChoice) => {
-    setConsent({ analytics: analyticsChoice });
+  const decide = (choice) => {
+    setConsent(choice);
     setOpen(false);
     setShowPrefs(false);
   };
@@ -157,8 +174,9 @@ export default function CookieConsent() {
               margin: 0,
             }}
           >
-            We use essential cookies to run the site, and - only with your
-            consent - analytics to understand how it is used. You decide.{" "}
+            {remembering
+              ? "We remember the yachts you view, so George can answer you better, and use analytics only if you accept. Decline turns both off."
+              : "Essential storage runs this site. With your consent, we also measure visits and remember the yachts you view, so George can answer you better."}{" "}
             <a
               href="/cookie-policy"
               style={{ color: GOLD, textDecoration: "underline" }}
@@ -183,7 +201,17 @@ export default function CookieConsent() {
                   onChange={(e) => setAnalytics(e.target.checked)}
                 />
                 <span style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12px", color: "rgba(248,245,240,0.78)" }}>
-                  Analytics - Google Analytics, Microsoft Clarity
+                  Site statistics - Google Analytics, Microsoft Clarity
+                </span>
+              </label>
+              <label style={{ display: "flex", alignItems: "center", gap: "12px", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={memory}
+                  onChange={(e) => setMemory(e.target.checked)}
+                />
+                <span style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12px", color: "rgba(248,245,240,0.78)" }}>
+                  Visit memory - the pages and yachts you view, shown to George if you write to him
                 </span>
               </label>
             </div>
@@ -194,7 +222,7 @@ export default function CookieConsent() {
           {/* Accept and Decline carry EQUAL visual weight (HDPA Rec. 1/2020). */}
           <button
             className="gy-cookie-btn"
-            onClick={() => decide(true)}
+            onClick={() => decide({ analytics: true, memory: true })}
             style={{
               fontFamily: "var(--gy-font-ui)", fontSize: "10px", letterSpacing: "0.16em",
               textTransform: "uppercase", fontWeight: 600,
@@ -206,7 +234,7 @@ export default function CookieConsent() {
           </button>
           <button
             className="gy-cookie-btn"
-            onClick={() => decide(false)}
+            onClick={() => decide({ analytics: false, memory: false })}
             style={{
               fontFamily: "var(--gy-font-ui)", fontSize: "10px", letterSpacing: "0.16em",
               textTransform: "uppercase", fontWeight: 600,
@@ -218,7 +246,7 @@ export default function CookieConsent() {
           </button>
           {showPrefs ? (
             <button
-              onClick={() => decide(analytics)}
+              onClick={() => decide({ analytics, memory })}
               style={{
                 fontFamily: "var(--gy-font-ui)", fontSize: "10px", letterSpacing: "0.14em",
                 textTransform: "uppercase", color: "rgba(248,245,240,0.6)",
@@ -229,7 +257,10 @@ export default function CookieConsent() {
             </button>
           ) : (
             <button
-              onClick={() => setShowPrefs(true)}
+              onClick={() => {
+                setMemory(visitMode() === "full");
+                setShowPrefs(true);
+              }}
               style={{
                 fontFamily: "var(--gy-font-ui)", fontSize: "10px", letterSpacing: "0.14em",
                 textTransform: "uppercase", color: "rgba(248,245,240,0.45)",

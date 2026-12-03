@@ -80,9 +80,13 @@ const PrivacyPolicy = () => {
           </p>
           <p>
             <strong className="text-white">Information collected automatically.</strong>{" "}
-            Like most websites, we log IP address, browser type, device
-            identifiers, pages viewed, referrer URL, and timestamp. Details
-            on cookies and tracking technologies are in our separate{" "}
+            We count every visit anonymously. With visit memory, which is on only
+            if you accept it in Europe and the United Kingdom and until you decline
+            it elsewhere, we also remember the pages and yachts you view on this
+            browser and show them beside your request if you write to us. The full
+            detail is in our{" "}
+            <a href="/privacy-policy" style={{ color: "#DAA110" }}>Privacy Policy</a>{" "}
+            and our{" "}
             <a href="/cookie-policy" style={{ color: "#DAA110" }}>Cookie Policy</a>.
           </p>
           <p>
@@ -183,9 +187,10 @@ const PrivacyPolicy = () => {
           <p>
             We retain personal data only as long as necessary for the
             purposes for which it was collected, or as required by
-            applicable law. Charter enquiry records are typically retained
-            for seven (7) years in accordance with Greek commercial and tax
-            obligations; marketing consents until withdrawn.
+            applicable law. Inquiries where no charter follows are kept up to
+            24 months from our last contact; charter records for the period tax
+            and other law requires; visit memory up to 24 months; marketing
+            consents until withdrawn.
           </p>
         </Section>
 
