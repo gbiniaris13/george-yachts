@@ -12,10 +12,11 @@
 // post's quick answer, after the sixth card of the fleet). "band" is the
 // sitewide strip rendered by MicroBriefBand OUTSIDE <main>, so it never
 // touches the per-page content hash that stamps lastmod.
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { collectVisitorContext } from "@/lib/visitorContext";
 import { REQUIRED_NOTE, firstContactError } from "@/lib/requiredContact";
+import { YACHT_IN_MIND, cleanYachtInMind } from "@/lib/yachtInMind";
 
 const GOLD = "#DAA110";
 const NAVY = "#0D1B2A";
@@ -58,6 +59,8 @@ export default function MicroBrief({ variant = "inline", context = "", heading, 
   const [fieldError, setFieldError] = useState("");
   const [month, setMonth] = useState("");
   const [guests, setGuests] = useState("");
+  const [yachtInMind, setYachtInMind] = useState(""); // their own words, never pre-filled
+  const yachtFieldId = useId();
   const websiteRef = useRef(null);
 
   const title = heading || "Three yachts for your dates";
@@ -85,6 +88,7 @@ export default function MicroBrief({ variant = "inline", context = "", heading, 
       guests: guests || "Not specified",
       timing: month || "Not specified",
       message: `Micro brief from ${where}. Month: ${month || "not given"}. Guests: ${guests || "not given"}. Asked for three yachts with their numbers.`,
+      yacht_in_mind: cleanYachtInMind(yachtInMind),
       page: pathname || "",
       visitor_context: collectVisitorContext(),
     };
@@ -256,6 +260,27 @@ export default function MicroBrief({ variant = "inline", context = "", heading, 
                 style={{ ...fieldStyle, flex: "1 1 200px" }}
               />
             </label>
+            {/* 2026-12-03 (George): optional, their own words, never pre-filled. */}
+            <div style={{ flexBasis: "100%", margin: "6px 0 2px" }}>
+              <label htmlFor={yachtFieldId} style={{ display: "block", fontFamily: "var(--gy-font-ui)", fontSize: 13, letterSpacing: "0.04em", color: CREAM, margin: "0 0 4px" }}>
+                {YACHT_IN_MIND.label}
+              </label>
+              <p id={`${yachtFieldId}-help`} style={{ fontFamily: "var(--gy-font-ui)", fontSize: 11.5, color: "rgba(248, 245, 240, 0.6)", margin: "0 0 8px", lineHeight: 1.5 }}>
+                {YACHT_IN_MIND.helper}
+              </p>
+              <input
+                id={yachtFieldId}
+                type="text"
+                name="yacht_in_mind"
+                autoComplete="off"
+                maxLength={YACHT_IN_MIND.max}
+                aria-describedby={`${yachtFieldId}-help`}
+                placeholder={YACHT_IN_MIND.placeholder}
+                value={yachtInMind}
+                onChange={(e) => setYachtInMind(e.target.value)}
+                style={{ ...fieldStyle, width: "100%", boxSizing: "border-box" }}
+              />
+            </div>
             <button
               type="submit"
               disabled={status === "sending"}

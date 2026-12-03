@@ -26,6 +26,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { collectVisitorContext } from "@/lib/visitorContext";
+import { YACHT_IN_MIND, cleanYachtInMind } from "@/lib/yachtInMind";
 import { REQUIRED_NOTE, REQUIRED_MESSAGES, SEND_FAILED_MESSAGE, isValidEmail, isValidName, isValidPhone } from "@/lib/requiredContact";
 
 const GOLD = "#DAA110";
@@ -190,6 +191,16 @@ const STEPS = [
       { value: "before", label: "Yes, we have chartered before" },
     ],
   },
+  // 2026-12-03 (George): the yacht they already have in mind, in their own
+  // words. Optional, never pre-filled.
+  {
+    key: "yacht_in_mind",
+    label: YACHT_IN_MIND.label,
+    note: YACHT_IN_MIND.helper,
+    type: "text",
+    maxLength: YACHT_IN_MIND.max,
+    placeholder: YACHT_IN_MIND.placeholder,
+  },
   {
     key: "notes",
     label: "Anything else we should know?",
@@ -247,6 +258,7 @@ export default function InquiryClient() {
           guests: a.guests || "",
           budget: range ? `${range} a week, all in` : "",
           timing: shown("when") || "",
+          yacht_in_mind: cleanYachtInMind(a.yacht_in_mind),
           message: [
             "Question flow (/inquiry), left before sending.",
             line("Waters", shown("region")),
@@ -388,6 +400,7 @@ export default function InquiryClient() {
             occasion: answers.occasion || null,
             found: answers.found || null,
             charter_history: CHARTER_HISTORY[answers.charter_history] || null,
+            yacht_in_mind: cleanYachtInMind(answers.yacht_in_mind) || null,
             notes: answers.notes || null,
           },
         }),
@@ -681,6 +694,7 @@ export default function InquiryClient() {
             <input
               ref={inputRef}
               type={step.type}
+              maxLength={step.maxLength}
               aria-label={step.label}
               value={answers[step.key] || ""}
               onChange={(e) => setValue(e.target.value)}

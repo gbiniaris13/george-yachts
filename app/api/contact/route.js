@@ -5,6 +5,7 @@ import axios from "axios";
 import { kvLpush, todayKey } from "@/lib/kv";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { upsertFormContact } from "@/lib/crmContact";
+import { cleanYachtInMind, escapeHtml } from "@/lib/yachtInMind";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,7 @@ async function notifyTelegram(data) {
     // 2026-07-03 — FULL message, never truncated (was .substring(0,200)
     // which hid what the customer actually asked; George's SOS rule:
     // the complete text reaches every channel, always).
+    data.yacht_in_mind ? `🛥 Yacht in mind: ${data.yacht_in_mind}` : null,
     data.message ? `💬 _${data.message}_` : null,
     Array.isArray(data.context) && data.context.length ? `` : null,
     Array.isArray(data.context) && data.context.length ? `👁 ${data.context.join(" · ")}` : null,
@@ -198,6 +200,10 @@ export async function POST(request) {
       visitor_context,
     } = payload;
     const context = contextLines(visitor_context);
+    // 2026-12-03 (George): optional, clipped, for George and the Helm only.
+    // Deliberately absent from briefLines below, so the acknowledgement
+    // email never repeats it.
+    const yachtInMind = cleanYachtInMind(payload.yacht_in_mind);
 
     // 2026-08-23 completion pass: only name + email are required.
     // Every other field is a preference George can ask about on the
@@ -270,6 +276,7 @@ export async function POST(request) {
         <p><strong>Budget/Week:</strong> ${shown(budget)}</p>
         <p><strong>Dates:</strong> ${check_in ? `${check_in} to ${shown(check_out)}` : shown(timing)}</p>
         <p><strong>Route:</strong> ${embark} &rarr; ${disembark}</p>
+        ${yachtInMind ? `<p><strong>Yacht in mind:</strong> ${escapeHtml(yachtInMind)}</p>` : ""}
 
         <hr>
 
@@ -284,7 +291,7 @@ export async function POST(request) {
     });
 
     // Send Telegram notification + store for response tracking (non-blocking)
-    const inquiryData = { name, email, phone, country, message, yacht_type, guests, budget, timing, check_in, check_out, embarkation: embark, disembarkation: disembark, context };
+    const inquiryData = { name, email, phone, country, message, yacht_type, guests, budget, timing, check_in, check_out, embarkation: embark, disembarkation: disembark, context, yacht_in_mind: yachtInMind };
     const inquiryId = `${Date.now()}_${name.replace(/\s/g, '_')}`;
     // 2026-07-03 (George's SOS directive) — WhatsApp channel joins
     // Telegram + email: full lead summary to the company US number
@@ -294,6 +301,7 @@ export async function POST(request) {
       `${name} · ${email}${phone ? ` · ${phone}` : ""}`,
       yacht_type ? `Type: ${yacht_type} · Guests: ${guests || "?"} · Budget: ${budget || "?"}` : "",
       check_in ? `Dates: ${check_in} -> ${check_out}` : (timing ? `When: ${timing}` : ""),
+      yachtInMind ? `Yacht in mind: ${yachtInMind}` : "",
       message ? `\n${message}` : "",
     ].filter(Boolean).join("\n");
     // 2026-07-08 — instant acknowledgment to the client (email only).
@@ -336,6 +344,7 @@ export async function POST(request) {
           budget ? `Budget: ${budget}` : null,
           check_in ? `Dates: ${check_in} -> ${check_out || '?'}` : (timing ? `When: ${timing}` : null),
           `Route: ${embark} -> ${disembark}`,
+          yachtInMind ? `Yacht in mind: ${yachtInMind}` : null,
           message ? `Message: ${message}` : null,
           ...context,
         ].filter(Boolean).join('\n'),
@@ -361,6 +370,7 @@ export async function POST(request) {
             dates: check_in ? `${check_in} to ${check_out || "open"}` : (timing || ""),
             message: [message, yacht_type ? `Type: ${yacht_type}` : "", guests ? `Guests: ${guests}` : "", budget ? `Budget all-in: ${budget}` : ""].filter(Boolean).join(" · "),
             source: "contact_form",
+            yacht_in_mind: yachtInMind || undefined,
             visitor_context: visitor_context && typeof visitor_context === "object" ? visitor_context : undefined,
           }),
           signal: AbortSignal.timeout(4000),

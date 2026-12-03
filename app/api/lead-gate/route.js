@@ -27,6 +27,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 import { kvSadd } from "@/lib/kv";
 import { sendTelegram } from "@/lib/telegram";
 import { crmNotifyGeorge } from "@/lib/notifyGeorge";
+import { cleanYachtInMind } from "@/lib/yachtInMind";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +87,8 @@ const META_LABELS = {
   found: "Found the house via",
   // 2026-12-01: optional, asked on /inquiry.
   charter_history: "Charter experience",
+  // 2026-12-03: optional, asked right after it; the visitor's own words.
+  yacht_in_mind: "Yacht in mind",
   notes: "Notes",
   utm_source: "Arrived from",
   utm_medium: "Through",
@@ -111,6 +114,7 @@ function fmtMetaValue(key, raw) {
     };
     return labels[v] || v;
   }
+  if (key === "yacht_in_mind") return v; // their own words, exactly as typed
   if (/georgeyachts\.com\//.test(v)) return v; // yacht links keep their hyphens
   if (/[€$\d]/.test(v)) return v; // budgets, ages and dates keep their hyphens (2026-11-30)
   return v.replace(/-/g, " ").replace(/^[a-z]/, (c) => c.toUpperCase());
@@ -379,6 +383,9 @@ export async function POST(request) {
               dates: when,
               message: brief.filter((l) => !l.startsWith("When:")).join(" · "),
               yachtName: show("yacht_of_interest") || undefined,
+              // Its own field in the Helm. Kept out of `brief`, which is
+              // mirrored back to the guest in the acknowledgement email.
+              yacht_in_mind: cleanYachtInMind(m.yacht_in_mind) || undefined,
               source: "inquiry_question_flow",
               visitor_context: visitor_context && typeof visitor_context === "object" ? visitor_context : undefined,
             }),

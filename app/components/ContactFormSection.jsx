@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import ConstellationBackdrop from "./ConstellationBackdrop";
 import { collectVisitorContext } from "@/lib/visitorContext";
+import { YACHT_IN_MIND } from "@/lib/yachtInMind";
 import { PHONE_PATTERN, REQUIRED_MESSAGES, phoneValidityHandlers } from "@/lib/requiredContact";
 
 const RECAPTCHA_PUBLIC_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
@@ -500,6 +501,7 @@ const ContactFormSection = () => {
         data.check_in
           ? `Dates: ${data.check_in} to ${data.check_out || "open"}`
           : (data.timing && data.timing !== TIMING_EXACT ? `When: ${data.timing}` : null),
+        data.yacht_in_mind ? `Yacht in mind: ${data.yacht_in_mind}` : null,
         data.message || null,
       ].filter(Boolean);
       if (typeof window.gtag === "function") {
@@ -889,6 +891,16 @@ const ContactFormSection = () => {
                   <option value="Flexible" className="bg-black">Flexible - Advise Me</option>
                 </select>
               </Field>
+
+              {/* 2026-12-03 (George): optional, their own words, never
+                  pre-filled from the page they are on. */}
+              <div className="md:col-span-2">
+                <Field icon={Icons.anchor} delay={0.35}>
+                  <label htmlFor="yacht_in_mind" className="block text-[9px] tracking-[0.2em] uppercase text-white/40 pt-1">{YACHT_IN_MIND.label}</label>
+                  <p id="yacht_in_mind_help" className="text-[11px] text-white/50 font-light tracking-wide mt-2">{YACHT_IN_MIND.helper}</p>
+                  <input type="text" id="yacht_in_mind" name="yacht_in_mind" autoComplete="off" maxLength={YACHT_IN_MIND.max} aria-describedby="yacht_in_mind_help" placeholder={YACHT_IN_MIND.placeholder} className={inputBase} />
+                </Field>
+              </div>
             </div>
 
           </div>

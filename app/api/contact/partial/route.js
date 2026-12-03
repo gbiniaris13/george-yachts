@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { kvGet, kvSet } from "@/lib/kv";
 import { upsertFormContact } from "@/lib/crmContact";
+import { cleanYachtInMind } from "@/lib/yachtInMind";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,7 @@ export async function POST(request) {
       payload.budget ? `Budget: ${String(payload.budget).slice(0, 100)}` : null,
       payload.check_in ? `Dates: ${String(payload.check_in).slice(0, 20)} -> ${String(payload.check_out || "?").slice(0, 20)}` : null,
       payload.timing && payload.timing !== "Exact dates" ? `When: ${String(payload.timing).slice(0, 40)}` : null,
+      cleanYachtInMind(payload.yacht_in_mind) ? `Yacht in mind: ${cleanYachtInMind(payload.yacht_in_mind)}` : null,
       payload.message ? `Message: ${String(payload.message).slice(0, 2000)}` : null,
     ].filter(Boolean);
 
