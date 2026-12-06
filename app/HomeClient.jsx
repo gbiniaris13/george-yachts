@@ -156,7 +156,9 @@ const HomeClient = ({
               "the first September 2027 charter", singular, which reads as one
               booking and one client. The plural says the season has started
               moving, which is both what he meant and what is true. */}
-          The 2027 calendars open this autumn. The first September 2027 charters are already at signatures.{" "}
+          {/* 2026-12-06 (George): approved by George. No
+              number of weeks: he gave none. */}
+          Several weeks of summer 2027 are already signed. Tell George your dates and your group, and he will reply himself.{" "}
           <a
             href="/yacht-charter-greece-2027"
             className="gy-goldtext"

@@ -366,8 +366,9 @@ export default function VideoSection() {
 
           {/* gy-goldtext: the ramp through the glyphs; flat gold read as
               mustard over the video, George's call twice in one day. */}
+          <div className="gy-hero-eyebrow-wrap">
           <p
-            className="gy-goldtext"
+            className="gy-goldtext gy-hero-eyebrow"
             style={{
               fontFamily: "var(--gy-font-ui)",
               fontSize: "clamp(9px, 0.9vw, 11px)",
@@ -380,6 +381,7 @@ export default function VideoSection() {
           >
             The Guest Is Sacred · Greek Waters Exclusively
           </p>
+          </div>
 
           {/* Headline - Boss-spec 2026-07-21 (chosen from a 30-option
               copy exploration): "A house, not a platform. We host you
@@ -515,31 +517,45 @@ export default function VideoSection() {
                 2026-11-30 (George): back to how it was when the July and
                 August bookings came in. Brief George, to the /inquiry
                 question flow, the door Mead and Hong walked through. */}
+            {/* 2026-12-06 (George): this button only reads "Get yachts and
+                prices", same /inquiry, same place, and the same weight as
+                Browse the Fleet. The menu's Brief George and every other
+                Brief George link stay as they are. */}
             <a
               href="/inquiry"
               data-cursor="Brief"
-              className="gy-hero-cta-secondary"
+              className="gy-hero-cta-primary gy-goldframe"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                padding: "16px 18px",
+                padding: "16px 32px",
                 fontFamily: "var(--gy-font-ui)",
                 fontWeight: 500,
                 fontSize: "12px",
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                color: "#FFFFFF",
-                background: "transparent",
-                border: 0,
+                color: "#DAA110",
                 textDecoration: "none",
                 whiteSpace: "nowrap",
-                transition: "color 320ms ease",
               }}
             >
-              Brief George
+              <span className="gy-goldtext">Get yachts and prices</span>
             </a>
           </div>
+          <p
+            className="gy-hero-reply"
+            style={{
+              marginTop: "14px",
+              fontFamily: "var(--gy-font-ui)",
+              fontWeight: 300,
+              fontSize: "12px",
+              letterSpacing: "0.04em",
+              color: "rgba(248,245,240,0.7)",
+            }}
+          >
+            George replies himself within 24 hours.
+          </p>
         </div>
       </div>
 
@@ -603,6 +619,35 @@ export default function VideoSection() {
           }
           .gy-hero-chevron {
             display: none !important;
+          }
+        }
+        /* 2026-12-06 (George): on the phone the gold eyebrow sat on the
+           yacht in the film and could not be read. A soft navy veil behind
+           it and a shadow under the letters; no word changes. Phones only. */
+        @media (max-width: 767px) {
+          .gy-hero-eyebrow-wrap {
+            position: relative;
+            isolation: isolate;
+          }
+          .gy-hero-eyebrow-wrap::before {
+            content: "";
+            position: absolute;
+            left: -6%;
+            right: -6%;
+            top: -22px;
+            bottom: -4px;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(
+              closest-side,
+              rgba(13, 27, 42, 0.6) 0%,
+              rgba(13, 27, 42, 0.42) 50%,
+              rgba(13, 27, 42, 0) 100%
+            );
+          }
+          .gy-hero-eyebrow {
+            filter: drop-shadow(0 1px 1px rgba(13, 27, 42, 0.95))
+              drop-shadow(0 0 6px rgba(13, 27, 42, 0.8));
           }
         }
         @media (max-width: 374px) {

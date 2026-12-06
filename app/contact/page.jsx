@@ -308,9 +308,8 @@ export default function ContactPage() {
                   Every day, 9:00 to 22:00 Athens time
                 </p>
                 <p className="mt-2 text-sm text-white/50">
-                  On the Athens and Miami lines and on WhatsApp. Hot
-                  inquiries within 60 minutes, everything else within 4
-                  hours.
+                  On the Athens and Miami lines and on WhatsApp. Every
+                  request gets a personal reply within 24 hours.
                 </p>
               </div>
 
