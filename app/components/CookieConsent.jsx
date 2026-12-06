@@ -10,16 +10,15 @@
 //   • "Accept" and "Decline" have EQUAL prominence (same size/weight),
 //     no pre-ticked boxes, no cookie wall, no "scrolling = consent".
 //   • Granular: a Preferences panel, one switch per purpose, all off.
-//   • 2026-12-03: our own visit memory is asked for by name. The sentence
-//     follows lib/visitMode.js: where the answer must come first it says
-//     "with your consent", elsewhere it says what happens and how to stop it.
+//   • 2026-12-06 (George, with his lawyer): our own visit memory is on for
+//     every visitor (lib/visitMode.js). The banner says so, and Accept and
+//     Decline decide analytics only. One sentence for everyone.
 //   • Re-openable anytime via the footer "Cookie settings" link
 //     (window.gyOpenCookieSettings).
 // Restrained luxury styling to fit the brand - not a loud nag.
 
 import { useEffect, useRef, useState } from "react";
 import { getConsent, setConsent } from "@/lib/consent";
-import { onVisitMode, resolveVisitMode, visitMode } from "@/lib/visitMode";
 
 const GOLD = "#DAA110";
 const NAVY = "#0D1B2A";
@@ -28,15 +27,6 @@ export default function CookieConsent() {
   const [open, setOpen] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
   const [analytics, setAnalytics] = useState(false); // nothing is ticked in advance
-  const [memory, setMemory] = useState(false);
-  // Remembered already, because no answer is needed first where they are.
-  const [remembering, setRemembering] = useState(false);
-
-  useEffect(() => {
-    const read = () => setRemembering(visitMode() === "full");
-    resolveVisitMode().then(read);
-    return onVisitMode(read);
-  }, []);
 
   useEffect(() => {
     // Show only if no decision for the current consent version.
@@ -46,7 +36,6 @@ export default function CookieConsent() {
       // Opened again from the footer, the switches show what is true now.
       const c = getConsent();
       setAnalytics(!!c?.analytics);
-      setMemory(c ? !!c.memory : visitMode() === "full");
       setShowPrefs(true);
       setOpen(true);
     };
@@ -174,9 +163,7 @@ export default function CookieConsent() {
               margin: 0,
             }}
           >
-            {remembering
-              ? "We remember the yachts you view, so George can answer you better, and use analytics only if you accept. Decline turns both off."
-              : "Essential storage runs this site. With your consent, we also measure visits and remember the yachts you view, so George can answer you better."}{" "}
+            We keep a record of the pages and yachts you view, so George can answer you better. Analytics runs only if you accept.{" "}
             <a
               href="/cookie-policy"
               style={{ color: GOLD, textDecoration: "underline" }}
@@ -204,14 +191,10 @@ export default function CookieConsent() {
                   Site statistics - Google Analytics, Microsoft Clarity
                 </span>
               </label>
-              <label style={{ display: "flex", alignItems: "center", gap: "12px", cursor: "pointer" }}>
-                <input
-                  type="checkbox"
-                  checked={memory}
-                  onChange={(e) => setMemory(e.target.checked)}
-                />
+              <label style={{ display: "flex", alignItems: "center", gap: "12px", opacity: 0.6 }}>
+                <input type="checkbox" checked disabled readOnly />
                 <span style={{ fontFamily: "var(--gy-font-ui)", fontSize: "12px", color: "rgba(248,245,240,0.78)" }}>
-                  Visit memory - the pages and yachts you view, shown to George if you write to him
+                  Visit memory - always on: the pages and yachts you view, shown to George if you write to him
                 </span>
               </label>
             </div>
@@ -246,7 +229,7 @@ export default function CookieConsent() {
           </button>
           {showPrefs ? (
             <button
-              onClick={() => decide({ analytics, memory })}
+              onClick={() => decide({ analytics, memory: true })}
               style={{
                 fontFamily: "var(--gy-font-ui)", fontSize: "10px", letterSpacing: "0.14em",
                 textTransform: "uppercase", color: "rgba(248,245,240,0.6)",
@@ -257,10 +240,7 @@ export default function CookieConsent() {
             </button>
           ) : (
             <button
-              onClick={() => {
-                setMemory(visitMode() === "full");
-                setShowPrefs(true);
-              }}
+              onClick={() => setShowPrefs(true)}
               style={{
                 fontFamily: "var(--gy-font-ui)", fontSize: "10px", letterSpacing: "0.14em",
                 textTransform: "uppercase", color: "rgba(248,245,240,0.45)",

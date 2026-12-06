@@ -33,71 +33,52 @@ async function fresh() { // a new page load: new module instances over the same 
 }
 const ok = (name) => console.log("ok  " + name);
 
-{ // the table of modes
-  const { modeFor, ASK_FIRST } = (await (browser(), fresh())).mode;
-  assert.equal(modeFor({ country: "US" }), "full");
-  assert.equal(modeFor({ country: "us" }), "full");
-  for (const c of ["GR", "DE", "GB", "CH", "NO", "FR", "RE"]) assert.equal(modeFor({ country: c }), "anon", c);
-  for (const c of ["", "??", undefined, "USA"]) assert.equal(modeFor({ country: c }), "anon");
-  assert.equal(modeFor({ country: "US", gpc: true }), "anon");
-  assert.equal(modeFor({ country: "US", declined: true }), "anon");
-  assert.equal(modeFor({ country: "GR", consent: { memory: true } }), "full");
-  assert.equal(modeFor({ country: "US", consent: { memory: false, analytics: true } }), "anon");
-  assert.equal(["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE"].every((c) => ASK_FIRST.has(c)), true);
-  ok("who is asked first");
+let geoCalls = 0;
+{ // 2026-12-06: one mode for everyone
+  const { modeFor } = (await (browser(), fresh())).mode;
+  for (const x of [{ country: "US" }, { country: "GR" }, { country: "" }, { gpc: true }, { declined: true }, { consent: { memory: false } }, undefined]) assert.equal(modeFor(x), "full");
+  ok("every visitor is remembered, whatever the answer, signal or country");
 }
-{ // Greece, no answer: nothing touches the device
-  browser(); country = "GR"; const b = await fresh();
-  assert.equal(await b.mode.resolveVisitMode(), "anon");
-  b.mode.visitSet("gy-tracker-session", JSON.stringify({ id: "s1", startTime: Date.now(), pages: ["/"], yachtsViewed: ["azul"], referrer: "", attribution: { utm_source: "x", gclid: "SECRET" } }), "sessionStorage");
+{ // Greece, no answer: remembered at once, no question to the edge
+  browser(); country = "GR"; const f = globalThis.fetch; globalThis.fetch = async (...a) => { geoCalls += 1; return f(...a); };
+  const b = await fresh();
+  assert.equal(await b.mode.resolveVisitMode(), "full"); assert.equal(geoCalls, 0);
+  b.mode.visitSet("gy-tracker-session", JSON.stringify({ id: "s1", startTime: Date.now(), pages: ["/"], yachtsViewed: ["azul"], referrer: "", attribution: { utm_source: "x" } }), "sessionStorage");
   b.ctx.recordPageInTrail("/yachts/azul"); b.ctx.recordYachtInHistory("azul", "azul");
-  assert.equal(b.mode.visitorId(), null);
-  assert.equal(window.localStorage.size + window.sessionStorage.size, 0);
-  const c = b.ctx.collectVisitorContext();
-  assert.equal(c.visitor_id, undefined); assert.equal(c.session_id, undefined); assert.equal(c.timezone, undefined);
-  assert.deepEqual(c.attribution, { utm_source: "x" });
-  assert.deepEqual(c.yachts_this_visit, ["azul"]); assert.equal(c.pages.length, 1);
-  assert.deepEqual(Object.keys(b.sig.collectClientSignals()), ["webdriver"].filter(() => typeof navigator !== "undefined") );
-  ok("EU without an answer: device untouched, form carries this visit only");
-  // then Accept: what the page knew moves to the device, id appears
-  let seen = null; b.mode.onVisitMode((x, y) => { seen = [x, y]; });
-  b.consent.setConsent({ analytics: true, memory: true });
-  assert.deepEqual(seen, ["full", "anon"]);
-  assert.match(b.mode.visitorId(), /^[0-9a-f-]{36}$/);
+  const id = b.mode.visitorId(); assert.match(id, /^[0-9a-f-]{36}$/);
   assert.ok(window.localStorage.getItem("gy-page-trail")); assert.ok(window.sessionStorage.getItem("gy-tracker-session"));
-  const c2 = b.ctx.collectVisitorContext(); assert.equal(c2.visitor_id, b.mode.visitorId()); assert.equal(c2.session_id, "s1");
-  ok("Accept: the same visit is remembered from here on");
-  // then withdraw
+  const c = b.ctx.collectVisitorContext(); assert.equal(c.visitor_id, id); assert.equal(c.session_id, "s1");
+  ok("Europe without an answer: id at once, form carries the visit");
+  // a reload, a new tab, the next day: the same browser keeps its id
+  for (let i = 0; i < 3; i++) { const again = await fresh(); await again.mode.resolveVisitMode(); assert.equal(again.mode.visitorId(), id); }
+  ok("the same browser keeps one id across loads");
+  // Accept changes nothing for the id
+  b.consent.setConsent({ analytics: true, memory: true }); assert.equal(b.mode.visitorId(), id); assert.equal(b.mode.visitMode(), "full");
+  ok("Accept: the same id");
+  // Decline: the id stays, the device is not cleaned, the form keeps to its page
   b.consent.setConsent({ analytics: false, memory: false });
-  for (const k of b.mode.VISIT_KEYS.localStorage) assert.equal(window.localStorage.getItem(k), null, k);
-  for (const k of b.mode.VISIT_KEYS.sessionStorage) assert.equal(window.sessionStorage.getItem(k), null, k);
-  assert.equal(b.mode.visitorId(), null);
+  assert.equal(b.mode.visitMode(), "full"); assert.equal(b.mode.visitorId(), id); assert.equal(window.localStorage.getItem("gy-visitor-id"), id);
   const c3 = b.ctx.collectVisitorContext(); assert.deepEqual(Object.keys(c3), ["submitted_on"]);
-  assert.ok(b.mode.visitGet("gy-tracker-session", "sessionStorage"), "the page goes on counting in memory");
-  ok("Decline: device cleaned at once, form carries only its page");
+  const next = await fresh(); assert.equal(await next.mode.resolveVisitMode(), "full"); assert.equal(next.mode.visitorId(), id); assert.equal(next.consent.analyticsAllowed(), false);
+  ok("Decline: analytics off and the form keeps to its page; the id stays");
+  globalThis.fetch = f;
 }
-{ // the US, no answer: remembered, same id on the next load; Decline stops it
-  browser(); country = "US"; const b = await fresh();
-  assert.equal(await b.mode.resolveVisitMode(), "full"); const id = b.mode.visitorId(); assert.ok(id);
-  const again = await fresh(); await again.mode.resolveVisitMode(); assert.equal(again.mode.visitorId(), id);
-  ok("outside Europe: the same browser is recognised");
+{ // the id lasts 14 months at most
+  browser(); country = "US"; const b = await fresh(); await b.mode.resolveVisitMode(); const id = b.mode.visitorId();
   window.localStorage.setItem("gy-visitor-since", new Date(Date.now() - 430 * 864e5).toISOString());
-  assert.notEqual(again.mode.visitorId(), id); ok("the id lasts 14 months at most");
-  again.consent.setConsent({ analytics: false, memory: false });
-  const third = await fresh(); assert.equal(await third.mode.resolveVisitMode(), "anon"); assert.equal(third.mode.visitorId(), null); ok("Decline holds on the next visit");
+  assert.notEqual(b.mode.visitorId(), id); ok("the id lasts 14 months at most");
 }
-{ // answers given to the old banner
-  browser(); country = "US"; window.localStorage.setItem("gy_cookie_consent", JSON.stringify({ analytics: false, version: 1 })); window.localStorage.setItem("gy-visitor-id", "old-id-123456");
-  let b = await fresh(); assert.equal(await b.mode.resolveVisitMode(), "anon"); assert.equal(window.localStorage.getItem("gy-visitor-id"), null); assert.equal(b.consent.getConsent(), null);
-  ok("an old Decline is still a no, and is asked again");
-  browser(); country = "GR"; window.localStorage.setItem("gy_cookie_consent", JSON.stringify({ analytics: true, version: 1 }));
-  b = await fresh(); assert.equal(await b.mode.resolveVisitMode(), "anon"); assert.equal(b.consent.analyticsAllowed(), true);
-  ok("an old Accept covers analytics only");
+{ // answers given to the earlier banners
+  browser(); window.localStorage.setItem("gy_cookie_consent", JSON.stringify({ analytics: false, memory: false, version: 2 })); window.localStorage.setItem("gy-visitor-id", "old-id-123456");
+  let b = await fresh(); assert.equal(await b.mode.resolveVisitMode(), "full"); assert.equal(b.mode.visitorId(), "old-id-123456"); assert.equal(b.consent.getConsent(), null); assert.equal(b.mode.visitDeclined(), true);
+  ok("a version 2 Decline is asked again, and its form still keeps to its page");
+  browser(); window.localStorage.setItem("gy_cookie_consent", JSON.stringify({ analytics: true, memory: true, version: 2 }));
+  b = await fresh(); assert.equal(b.consent.getConsent(), null); assert.equal(b.consent.analyticsAllowed(), true); assert.equal(b.mode.visitDeclined(), false);
+  ok("a version 2 Accept keeps analytics until the new banner is answered");
 }
-{ // the edge does not answer; storage is blocked
-  browser(); geoFails = true; let b = await fresh(); assert.equal(await b.mode.resolveVisitMode(), "anon"); geoFails = false; ok("country unknown: the stricter mode");
-  browser(); country = "US"; Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); Object.defineProperty(window, "sessionStorage", { get() { throw new Error("blocked"); } });
-  b = await fresh(); await b.mode.resolveVisitMode(); b.ctx.recordPageInTrail("/"); const c = b.ctx.collectVisitorContext();
+{ // storage is blocked
+  browser(); Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } }); Object.defineProperty(window, "sessionStorage", { get() { throw new Error("blocked"); } });
+  const b = await fresh(); await b.mode.resolveVisitMode(); b.ctx.recordPageInTrail("/"); const c = b.ctx.collectVisitorContext();
   assert.equal(typeof c, "object"); assert.equal(c.visitor_id, undefined); ok("blocked storage never breaks a form");
 }
 // ── cards ──

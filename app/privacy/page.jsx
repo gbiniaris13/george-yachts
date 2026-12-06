@@ -80,9 +80,8 @@ const PrivacyPolicy = () => {
           </p>
           <p>
             <strong className="text-white">Information collected automatically.</strong>{" "}
-            We count every visit anonymously. With visit memory, which is on only
-            if you accept it in Europe and the United Kingdom and until you decline
-            it elsewhere, we also remember the pages and yachts you view on this
+            We count every visit anonymously. With visit memory, which is on for
+            every visitor, we also remember the pages and yachts you view on this
             browser and show them beside your request if you write to us. The full
             detail is in our{" "}
             <a href="/privacy-policy" style={{ color: "#DAA110" }}>Privacy Policy</a>{" "}

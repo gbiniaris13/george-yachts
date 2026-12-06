@@ -59,10 +59,9 @@ const CookiePolicy = () => {
           <p>
             Cookies and similar technologies (pixels, local storage) store or
             access information on your device. Under Greek Law 3471/2006
-            (implementing the EU ePrivacy Directive) and the GDPR, visitors in the
-            EU, the EEA, the United Kingdom and Switzerland are asked before
-            anything that is not strictly necessary is used. Analytics needs your
-            consent wherever you are.
+            (implementing the EU ePrivacy Directive) and the GDPR. Analytics needs
+            your consent wherever you are. Visit memory, described in section 6,
+            is on for every visitor.
           </p>
         </Section>
 
@@ -73,7 +72,7 @@ const CookiePolicy = () => {
             category. In line with Hellenic Data Protection Authority guidance:
           </p>
           <ul className="list-disc pl-5 space-y-2 mt-4" style={{ color: "rgba(248, 245, 240,0.5)" }}>
-            <li>Analytics never starts before you consent. Visit memory does not start before you consent in the EU, the EEA, the United Kingdom and Switzerland, or where your browser sends the Global Privacy Control signal. Elsewhere it is on until you decline.</li>
+            <li>Analytics never starts before you consent. Visit memory is on for every visitor, and Decline does not turn it off; see section 6.</li>
             <li>You can accept or reject with equal ease and equal prominence - no pre-ticked boxes, and continued browsing is not treated as consent.</li>
             <li>You can change or withdraw your choice at any time via the "Cookie settings" link in the footer.</li>
             <li>There is no "cookie wall": you can use the Site even if you reject non-essential cookies.</li>
@@ -114,17 +113,18 @@ const CookiePolicy = () => {
           <p>
             Our own record of your visit, kept on your device and with us. It lets
             George see what interested you when you write to him, and recognise a
-            return visit from the same browser. Nobody else receives it.
+            return visit from the same browser. Nobody else receives it. It is on
+            for every visitor. Decline in the banner turns off analytics, not
+            visit memory.
           </p>
           <ul className="list-disc pl-5 space-y-2 mt-4" style={{ color: "rgba(248, 245, 240,0.5)" }}>
-            <li><strong className="text-white">gy-visitor-id, gy-visitor-since</strong> - a random number that recognises this browser, and the day it was given. Until you decline, 14 months at most.</li>
-            <li><strong className="text-white">gy-page-trail, gy-view-history</strong> - the last twelve pages and the yachts you viewed. Until you decline.</li>
+            <li><strong className="text-white">gy-visitor-id, gy-visitor-since</strong> - a random number that recognises this browser, and the day it was given. 14 months at most.</li>
+            <li><strong className="text-white">gy-page-trail, gy-view-history</strong> - the last twelve pages and the yachts you viewed. Until you clear this site's storage in your browser.</li>
             <li><strong className="text-white">gy-tracker-session, gy-attribution-v1, gy-hot-lead-shown</strong> - this visit: pages, yachts, where you came from. Until you close the tab.</li>
           </ul>
           <p className="mt-4">
-            If you decline or withdraw, these are deleted from your device at once,
-            and your visits are only counted, with nothing stored on your device.
-            You may also ask us to erase what we hold.
+            To remove it from your device, clear this site's storage in your
+            browser. You may also ask us to erase what we hold, and we will.
           </p>
         </Section>
 

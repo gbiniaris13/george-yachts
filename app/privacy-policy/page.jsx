@@ -122,12 +122,11 @@ const PrivacyPolicy = () => {
               identifier stored on your device, the pages and yachts you view and
               the time spent, the website or campaign that brought you, your
               device, browser, language and time zone, and your approximate
-              location worked out from your IP address. In the European Union, the
-              European Economic Area, the United Kingdom and Switzerland, and
-              wherever your browser sends the Global Privacy Control signal, visit
-              memory starts only if you accept it. Elsewhere it is on until you
-              decline it, which you can do in the banner or at any time from
-              "Cookie settings" in the footer.
+              location worked out from your IP address. Visit memory is on for
+              every visitor. Declining in the banner turns off analytics, not
+              visit memory. You can remove it from your device by clearing this
+              site's storage, and you can object to it or ask us to erase it at
+              any time.
             </li>
             <li>
               <strong className="text-white">Site statistics:</strong> Google
@@ -141,8 +140,7 @@ const PrivacyPolicy = () => {
             memory is on, the pages and yachts you viewed travel with your request,
             and your earlier and later visits from the same browser are shown
             beside it, so that George can see what interests you and recognise you
-            when you return. If you have not answered the banner and visit memory is
-            off, your request carries only the pages of that one visit. If you
+            when you return. If you
             declined, it carries only the page it was sent from and any campaign tag
             in that page's address. Your request is treated exactly the same way in
             every case. We do not fingerprint your device, we do not follow you on
@@ -183,9 +181,8 @@ const PrivacyPolicy = () => {
             </li>
             <li>
               <strong className="text-white">Visit memory, and showing it beside your request</strong>{" "}
-              - Art. 6(1)(a) (consent) where we ask first; elsewhere Art. 6(1)(f)
-              (our legitimate interest in answering you well), which you may object
-              to at any time by declining.
+              - Art. 6(1)(f) (our legitimate interest in answering you well), which
+              you may object to at any time by writing to us.
             </li>
             <li>
               <strong className="text-white">The anonymous count of visits, and email open and click information</strong>{" "}
