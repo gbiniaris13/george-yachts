@@ -91,7 +91,8 @@ async function runDevice(label, browserType, contextOptions, paths, { phone }) {
           record(label, path, phase, "Menu button", await probe(page, 'button[aria-label="Open navigation"]'));
           if (isYacht) record(label, path, phase, "Inquire bar", await probe(page, ".gy-yacht-mobile-cta__btn"));
         } else {
-          record(label, path, phase, "Brief George (nav)", await probe(page, 'a[href="/#contact"], a[href="#contact"]'));
+          // Since 30/11 the nav "Brief George" opens the /inquiry wizard (it was /#contact).
+          record(label, path, phase, "Brief George (nav)", await probe(page, 'nav a[href="/inquiry"]'));
         }
         if (phase === "banner-open") {
           record(label, path, phase, "Cookie Accept", await probe(page, ".gy-cookie-btn"), { required: false });
