@@ -18,9 +18,9 @@ const GOLD = "#DAA110";
 const NAVY = "#0D1B2A";
 
 const TIMING_OPTIONS = [
-  { value: "summer-2026", label: "Summer 2026" },
-  { value: "autumn-2026", label: "Autumn 2026" },
-  { value: "2027", label: "2027" },
+  { value: "summer-2027", label: "Summer 2027" },
+  { value: "autumn-2027", label: "Fall 2027" },
+  { value: "2028", label: "2028 or later" },
   { value: "researching", label: "Just researching" },
 ];
 

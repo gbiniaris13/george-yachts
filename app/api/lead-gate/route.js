@@ -110,6 +110,9 @@ function fmtMetaValue(key, raw) {
       "summer-2026": "Summer 2026",
       "autumn-2026": "Autumn 2026",
       "2027": "2027",
+      "summer-2027": "Summer 2027",
+      "autumn-2027": "Fall 2027",
+      "2028": "2028 or later",
       "researching": "Just researching",
     };
     return labels[v] || v;

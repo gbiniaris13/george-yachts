@@ -116,8 +116,6 @@ const BUDGET_OPTIONS = [
 // still dreaming in seasons.
 const TIMING_EXACT = "Exact dates";
 const TIMING_OPTIONS = [
-  "September 2026",
-  "October 2026",
   "May 2027",
   "Early June 2027",
   "Late June 2027",
@@ -168,8 +166,8 @@ const ContactFormSection = () => {
       const form = formRef.current;
       if (saved && form) {
         for (const [key, value] of Object.entries(saved)) {
-          // budget is a React-controlled hidden input; restored via state below
-          if (key === "website" || key === "budget" || !value) continue;
+          // budget and timing are React-controlled; restored via state below
+          if (key === "website" || key === "budget" || key === "timing" || !value) continue;
           const el = form.elements[key];
           if (el && !el.value) el.value = value;
         }
@@ -183,7 +181,8 @@ const ContactFormSection = () => {
         }
         if (saved.check_in) {
           setTimingChoice(TIMING_EXACT);
-        } else if (saved.timing && saved.timing !== TIMING_EXACT) {
+        } else if (TIMING_OPTIONS.includes(saved.timing)) {
+          // A month that has passed (an old draft) is left empty, never guessed.
           setTimingChoice(saved.timing);
         }
       }
@@ -826,7 +825,7 @@ const ContactFormSection = () => {
               <div className="md:col-span-2">
                 <Field icon={Icons.wallet} delay={0.15}>
                   <p className="text-[9px] tracking-[0.2em] uppercase text-white/40 pt-1 mb-3">
-                    Weekly Budget, All-In <span className="normal-case tracking-normal text-white/30">(yacht, crew, APA, VAT &amp; gratuity)</span>
+                    Weekly Budget, All-In <span className="normal-case tracking-normal text-white/30">(yacht, crew, APA &amp; VAT; crew gratuity extra, at your discretion)</span>
                   </p>
                   <input type="hidden" name="budget" value={budgetValue} readOnly />
                   <div className="flex flex-wrap gap-2">
