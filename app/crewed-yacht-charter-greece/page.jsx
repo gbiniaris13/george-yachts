@@ -157,7 +157,7 @@ const FAQS = [
   },
   {
     q: "Where do crewed charters start?",
-    a: "Most of the crewed fleet is based around Athens, which is why the Saronic Gulf and the Ionian are the best-value starting waters: little or no repositioning cost. Embarkation from other islands is arranged with a repositioning fee that George quotes up front.",
+    a: "Most of the crewed fleet is based around Athens, so a Saronic or Cyclades week that starts and ends in Athens usually carries no repositioning fee. Ionian weeks board in Corfu or Lefkada: a yacht already in the Ionian is the first we propose, and a yacht based in Athens comes round with a repositioning fee worked out from the miles, fuel and crew hours. Embarkation from other islands is arranged the same way, with the fee George quotes up front.",
   },
   // 2026-08-01 SD-2 (2027 sweep): the top money page had no 2027 answer at
   // the exact moment the 2026 season closes and 2027 buyers start shopping.
@@ -226,7 +226,7 @@ function serviceSchema(yachts) {
     name: "Crewed Yacht Charter Greece",
     serviceType: "Crewed Yacht Charter",
     description:
-      "Fully crewed luxury yacht charter in Greek waters - captain, chef and service crew. Weekly charters across the Cyclades, Ionian, Saronic Gulf, Sporades and Dodecanese, brokered personally by George P. Biniaris (IYBA member, MYBA-standard contracts).",
+      "Fully crewed luxury yacht charter in Greek waters - captain, chef and service crew. Weekly charters in the Cyclades, the Ionian and the Saronic Gulf, brokered personally by George P. Biniaris (IYBA member, MYBA-standard contracts).",
     provider: {
       "@type": "Organization",
       "@id": "https://georgeyachts.com/#organization",
@@ -237,8 +237,6 @@ function serviceSchema(yachts) {
       { "@type": "AdministrativeArea", name: "Cyclades, Greece" },
       { "@type": "AdministrativeArea", name: "Ionian Islands, Greece" },
       { "@type": "AdministrativeArea", name: "Saronic Gulf, Greece" },
-      { "@type": "AdministrativeArea", name: "Sporades, Greece" },
-      { "@type": "AdministrativeArea", name: "Dodecanese, Greece" },
     ],
     offers: {
       "@type": "AggregateOffer",
@@ -400,7 +398,7 @@ export default async function CrewedCharterPage() {
             the light, and one broker who answers personally. This is the
             charter Greece does best, and the one George does exclusively.
           </p>
-          <LastUpdated date={LAST_REFRESH.STATIC} />
+          <LastUpdated date="2026-12-10" />
         </div>
       </header>
 
@@ -551,9 +549,8 @@ export default async function CrewedCharterPage() {
           </p>
           <p style={{ ...bodyStyle, maxWidth: 720, margin: "16px auto 0" }}>
             The headline number is the whole week, and it is the number worth
-            comparing. A crewed sailing catamaran for up to 12 guests runs EUR
-            20,000 to 40,000 in Cyclades peak season and EUR 15,000 to 30,000
-            in the Ionian, before VAT and APA. What moves it is the yacht, the
+            comparing. A crewed sailing catamaran starts from EUR 17,000 a week
+            before VAT and APA, about EUR 22,000 all in. What moves it is the yacht, the
             season and how many crew she carries, not how the group later
             chooses to split it. George quotes the base fee, the yacht's
             certified VAT rate, the APA and the gratuity range separately and
@@ -632,7 +629,7 @@ export default async function CrewedCharterPage() {
               {
                 name: "Ionian",
                 href: "/destinations/ionian",
-                text: "Green islands, calm seas, and the best value in Greek chartering: little or no repositioning cost from the fleet's Athens base, and ideal catamaran waters.",
+                text: "Green islands, calm seas and ideal catamaran waters, with weeks boarding in Corfu or Lefkada.",
               },
               {
                 name: "Saronic",
