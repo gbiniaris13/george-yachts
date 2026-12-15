@@ -105,6 +105,55 @@ export default function HomeForbesQuote() {
           <span aria-hidden="true" className="gy-forbes-cta-arrow">&rarr;</span>
         </span>
       </Link>
+
+      {/* 15 Dec 2026 (George) — one quiet line for his National Herald
+          opinion piece. He wrote it, so it says "by George", never "as
+          featured". Goes to /press, so the reader stays in the house. */}
+      <p
+        dir="ltr"
+        style={{
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 640,
+          margin: "40px auto 0",
+          textAlign: "center",
+          lineHeight: 1.6,
+        }}
+      >
+        <Link
+          href="/press#national-herald"
+          prefetch={false}
+          data-cursor="Read"
+          style={{ color: "inherit", textDecoration: "none", display: "inline-block", padding: "8px 0" }}
+        >
+          <span
+            style={{
+              display: "block",
+              fontFamily: "var(--gy-font-ui)",
+              fontSize: 13,
+              letterSpacing: "0.04em",
+              color: "rgba(248,245,240,0.72)",
+            }}
+          >
+            George&rsquo;s own opinion piece in{" "}
+            <strong style={{ fontWeight: 600, color: "#F8F5F0" }}>The National Herald</strong>
+            , the Greek-American newspaper, December 2026
+          </span>
+          <span
+            style={{
+              display: "block",
+              marginTop: 6,
+              fontFamily: "var(--gy-font-editorial)",
+              fontStyle: "italic",
+              fontSize: 17,
+              color: "rgba(248,245,240,0.9)",
+            }}
+          >
+            Americans Don&rsquo;t Come to Greece for an Instagram Yacht{" "}
+            <span aria-hidden="true" style={{ color: "#DAA110" }}>&rarr;</span>
+          </span>
+        </Link>
+      </p>
     </section>
   );
 }

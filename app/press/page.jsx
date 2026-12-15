@@ -509,8 +509,10 @@ export default function PressPage() {
       {/* The National Herald, George's guest opinion piece. Sits after the
           Forbes Q&A so "About this feature" still refers to Forbes. */}
       <section
+        id="national-herald"
         aria-label="The National Herald guest opinion"
         style={{
+          scrollMarginTop: 120,
           background: "#0D1B2A",
           borderTop: "1px solid rgba(218, 161, 16,0.25)",
           borderBottom: "1px solid rgba(218, 161, 16,0.25)",
