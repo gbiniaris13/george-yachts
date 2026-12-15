@@ -118,6 +118,53 @@ export default function PressStrip() {
             </span>
           </a>
 
+          {/* The National Herald (George, 15 Dec 2026): text only, same
+              rule as Forbes, no logo image. He wrote the piece, so it says
+              "Op-Ed by George", never "As Featured" (and not "Guest": on a
+              charter site a guest is a client). Links to our own press
+              page, so the footer adds no site-wide outbound link. */}
+          <Link
+            href="/press#national-herald"
+            prefetch={false}
+            data-cursor="Read"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 4,
+              textDecoration: "none",
+              opacity: 0.7,
+              transition: "opacity 0.3s ease",
+            }}
+            className="gy-press-strip-link"
+          >
+            <span
+              style={{
+                fontFamily: "var(--gy-font-ui)",
+                fontSize: 9,
+                letterSpacing: "0.32em",
+                textTransform: "uppercase",
+                color: "#F8F5F0",
+                fontWeight: 600,
+              }}
+            >
+              Op-Ed by George · Dec 2026
+            </span>
+            <span
+              style={{
+                fontFamily: "'Times New Roman', Times, serif",
+                fontWeight: 700,
+                fontSize: 20,
+                letterSpacing: "-0.01em",
+                color: "#F8F5F0",
+                lineHeight: 1.1,
+                whiteSpace: "nowrap",
+              }}
+            >
+              The National Herald
+            </span>
+          </Link>
+
           {/* Slot 2, IYBA Charter Active Member (official logo, link
               to iyba.org per backlink-required clause) */}
           <a
