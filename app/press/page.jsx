@@ -30,6 +30,24 @@ const FORBES = {
     "George Yachts was quoted alongside leaders in luxury real estate, citizenship advisory and private travel in this Forbes piece on how UHNW wealth is repositioning across geography, passports, and portfolios in 2026. The article positions Greek waters as a strategic destination absorbing charter demand previously deployed to the Gulf, Red Sea, and UAE.",
 };
 
+// 15 Dec 2026: George's own guest opinion piece. It is written BY him, not
+// about him, so the card says "Guest opinion" and the schema names him as
+// the author. The text was given to the paper exclusively: one short quote
+// and a link here, never the article itself.
+const HERALD = {
+  url:
+    "https://www.thenationalherald.com/americans-dont-come-to-greece-for-an-instagram-yacht/",
+  publisher: "The National Herald",
+  publisherUrl: "https://www.thenationalherald.com",
+  date: "13 December 2026",
+  isoDate: "2026-12-13",
+  title: "Americans Don\u2019t Come to Greece for an Instagram Yacht",
+  pullQuote: "Earn that trust and the whole conversation changes.",
+  attribution: "George P. Biniaris, Founder & Managing Broker",
+  excerpt:
+    "George wrote this opinion piece for The National Herald, the English-language weekly of the Greek-American community. It is about what matters to his American clients in a week on a Greek yacht: value for money, trust, and time with the family.",
+};
+
 export const metadata = {
   title: "Press & Media Mentions",
   description:
@@ -95,6 +113,27 @@ function CollectionPageSchema() {
               "@type": "Organization",
               name: "George Yachts",
               url: "https://georgeyachts.com",
+            },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          item: {
+            "@type": "OpinionNewsArticle",
+            headline: HERALD.title,
+            url: HERALD.url,
+            datePublished: HERALD.isoDate,
+            author: {
+              "@type": "Person",
+              name: "George P. Biniaris",
+              jobTitle: "Founder & Managing Broker",
+              url: "https://georgeyachts.com/about/george-p-biniaris",
+            },
+            publisher: {
+              "@type": "NewsMediaOrganization",
+              name: HERALD.publisher,
+              url: HERALD.publisherUrl,
             },
           },
         },
@@ -193,7 +232,7 @@ export default function PressPage() {
             margin: "0 0 14px",
           }}
         >
-          George Yachts &middot; Independent Journalism
+          George Yachts &middot; Press &amp; Opinion
         </p>
         <h1
           style={{
@@ -221,7 +260,8 @@ export default function PressPage() {
             lineHeight: 1.5,
           }}
         >
-          Independent journalism that takes our work seriously.
+          Independent journalism that takes our work seriously, and opinion in
+          George&rsquo;s own name.
         </p>
       </section>
 
@@ -464,6 +504,156 @@ export default function PressPage() {
             </p>
           </div>
         ))}
+      </section>
+
+      {/* The National Herald, George's guest opinion piece. Sits after the
+          Forbes Q&A so "About this feature" still refers to Forbes. */}
+      <section
+        aria-label="The National Herald guest opinion"
+        style={{
+          background: "#0D1B2A",
+          borderTop: "1px solid rgba(218, 161, 16,0.25)",
+          borderBottom: "1px solid rgba(218, 161, 16,0.25)",
+          padding: "70px 24px 80px",
+          marginBottom: 50,
+        }}
+      >
+        <article style={{ maxWidth: "880px", margin: "0 auto" }}>
+          <p
+            style={{
+              fontFamily: "'Times New Roman', Times, serif",
+              fontWeight: 700,
+              fontSize: 28,
+              letterSpacing: "-0.01em",
+              color: "#F8F5F0",
+              margin: "0 0 14px",
+              lineHeight: 1.1,
+            }}
+          >
+            {HERALD.publisher}
+          </p>
+
+          <p
+            style={{
+              fontFamily: "var(--gy-font-ui)",
+              fontSize: 11,
+              letterSpacing: "0.32em",
+              textTransform: "uppercase",
+              color: "#DAA110",
+              fontWeight: 600,
+              margin: "0 0 22px",
+            }}
+          >
+            Guest opinion · {HERALD.date}
+          </p>
+
+          <h2
+            style={{
+              fontFamily: "var(--gy-font-editorial)",
+              fontSize: "clamp(28px, 4vw, 48px)",
+              fontWeight: 300,
+              color: "#F8F5F0",
+              margin: "0 0 14px",
+              lineHeight: 1.18,
+              letterSpacing: "0.005em",
+            }}
+          >
+            {HERALD.title}
+          </h2>
+
+          <p
+            style={{
+              fontFamily: "var(--gy-font-ui)",
+              fontWeight: 300,
+              fontSize: 14,
+              color: "rgba(248,245,240,0.78)",
+              margin: "0 0 36px",
+              letterSpacing: "0.05em",
+            }}
+          >
+            By{" "}
+            <Link
+              href="/about/george-p-biniaris"
+              style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}
+            >
+              George P. Biniaris
+            </Link>
+          </p>
+
+          <blockquote
+            cite={HERALD.url}
+            style={{
+              borderLeft: "3px solid #DAA110",
+              paddingLeft: 22,
+              margin: "0 0 36px",
+            }}
+          >
+            <p
+              style={{
+                fontFamily: "var(--gy-font-editorial)",
+                fontStyle: "italic",
+                fontSize: "clamp(20px, 2.4vw, 28px)",
+                lineHeight: 1.5,
+                color: "#F8F5F0",
+                margin: "0 0 12px",
+                fontWeight: 300,
+              }}
+            >
+              &ldquo;{HERALD.pullQuote}&rdquo;
+            </p>
+            <cite
+              style={{
+                fontFamily: "var(--gy-font-ui)",
+                fontStyle: "normal",
+                fontSize: 11,
+                letterSpacing: "0.22em",
+                textTransform: "uppercase",
+                color: "rgba(218, 161, 16,0.85)",
+                fontWeight: 600,
+              }}
+            >
+              - {HERALD.attribution}
+            </cite>
+          </blockquote>
+
+          <p
+            style={{
+              fontFamily: "var(--gy-font-editorial)",
+              fontSize: "clamp(16px, 1.4vw, 19px)",
+              lineHeight: 1.75,
+              color: "rgba(248,245,240,0.85)",
+              margin: "0 0 40px",
+              fontWeight: 300,
+            }}
+          >
+            {HERALD.excerpt}
+          </p>
+
+          <p>
+            <a
+              href={HERALD.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="Read"
+              style={{
+                display: "inline-block",
+                padding: "14px 30px",
+                background:
+                  "linear-gradient(135deg, #B58A0A 0%, #F0C756 38%, #DAA110 62%, #B58A0A 100%)",
+                color: "#0D1B2A",
+                fontFamily: "var(--gy-font-ui)",
+                fontSize: 11,
+                letterSpacing: "0.32em",
+                textTransform: "uppercase",
+                fontWeight: 700,
+                textDecoration: "none",
+                border: "1px solid rgba(218, 161, 16,0.6)",
+              }}
+            >
+              Read it in The National Herald →
+            </a>
+          </p>
+        </article>
       </section>
 
       {/* Future entries, placeholder so layout is ready */}
