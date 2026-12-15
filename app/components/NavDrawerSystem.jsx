@@ -357,7 +357,7 @@ export default function NavDrawerSystem() {
           </button>
 
           {/* DESKTOP, left cluster: CHARTER + EXPLORE GREECE */}
-          <div className="hidden md:flex items-center gap-10">
+          <div className="hidden md:flex items-center gap-4 lg:gap-10">
             <NavItem section={NAV_SECTIONS[0]} anchor="left" isOpen={openDesktop === NAV_SECTIONS[0].label} onEnter={() => setOpenDesktop(NAV_SECTIONS[0].label)} onLeave={() => setOpenDesktop(null)} />
             <NavItem section={NAV_SECTIONS[1]} anchor="left" isOpen={openDesktop === NAV_SECTIONS[1].label} onEnter={() => setOpenDesktop(NAV_SECTIONS[1].label)} onLeave={() => setOpenDesktop(null)} />
             <Link
@@ -368,6 +368,16 @@ export default function NavDrawerSystem() {
               onMouseEnter={() => setOpenDesktop(null)}
             >
               Journal
+            </Link>
+            {/* 2026-12-15, George: the press page had no door in the menu. */}
+            <Link
+              href="/press"
+              className="gy-nav-item__trigger"
+              style={{ ...navLabelStyle, color: "rgba(248, 245, 240,0.85)", textDecoration: "none", padding: "10px 4px" }}
+              data-cursor="Read"
+              onMouseEnter={() => setOpenDesktop(null)}
+            >
+              Press
             </Link>
           </div>
 
@@ -417,7 +427,7 @@ export default function NavDrawerSystem() {
           </Link>
 
           {/* DESKTOP, right cluster: ABOUT + BRIEF GEORGE CTA */}
-          <div className="hidden md:flex items-center gap-10">
+          <div className="hidden md:flex items-center gap-4 lg:gap-10">
             <NavItem section={NAV_SECTIONS[2]} anchor="right" isOpen={openDesktop === NAV_SECTIONS[2].label} onEnter={() => setOpenDesktop(NAV_SECTIONS[2].label)} onLeave={() => setOpenDesktop(null)} />
             <Link
               href={BRIEF_GEORGE.href}
@@ -602,6 +612,25 @@ export default function NavDrawerSystem() {
                 }}
               >
                 The Journal
+              </Link>
+              <Link
+                href="/press"
+                onClick={closeMobile}
+                className="transition-colors"
+                style={{
+                  fontFamily: "var(--gy-font-display)",
+                  fontWeight: 300,
+                  fontSize: "19px",
+                  letterSpacing: "0.015em",
+                  color: "#F8F5F0",
+                  padding: "4px 0",
+                  minHeight: 34,
+                  display: "flex",
+                  alignItems: "center",
+                  textDecoration: "none",
+                }}
+              >
+                Press
               </Link>
             </div>
           </div>
