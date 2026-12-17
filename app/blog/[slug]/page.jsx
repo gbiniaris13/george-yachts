@@ -24,6 +24,8 @@ import { getClustersForPost } from "@/lib/journal-clusters";
 import RelatedPages from "@/app/components/seo/RelatedPages";
 import { titleField } from "@/lib/seoTitle";
 import { sortYachtsByPrice } from "@/lib/pricing";
+import { getAskGeorgeEpisode, askGeorgeVideoSchema } from "@/lib/askGeorgeEpisodes";
+import AskGeorgeVideo from "./AskGeorgeVideo";
 
 // The Journal's ten most-seen articles on Google (impressions, 20/9 to 17/10)
 // carry a second three-field brief at the end of the piece. Add a slug when a
@@ -347,6 +349,7 @@ const ArticlePage = async ({ params }) => {
   // the verified numbers meanwhile. One block, not two.
   const answerUnit = getBlogAnswerUnit(slug);
   const bridge = getBlogBridge(slug);
+  const askGeorgeEpisode = getAskGeorgeEpisode(slug);
   const leadQuestion = answerUnit
     ? [
         {
@@ -420,6 +423,7 @@ const ArticlePage = async ({ params }) => {
   return (
     <div className="min-h-screen bg-[#0D1B2A] font-sans selection:bg-[#DAA110] selection:text-black">
       <JsonLd data={articleSchema} />
+      {askGeorgeEpisode && <JsonLd data={askGeorgeVideoSchema(askGeorgeEpisode, slug)} />}
       {faqSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       )}
@@ -634,6 +638,8 @@ const ArticlePage = async ({ params }) => {
               </p>
             </aside>
           )}
+
+          {askGeorgeEpisode && <AskGeorgeVideo episode={askGeorgeEpisode} />}
 
           {bridge && <BridgeLine {...bridge} />}
 
