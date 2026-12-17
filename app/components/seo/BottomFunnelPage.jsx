@@ -27,7 +27,7 @@ function ArticleAndTouristTripJsonLd({ data }) {
     description: data.quickAnswerA,
     url: `https://georgeyachts.com${data.urlPath}`,
     datePublished: "2026-05-12",
-    dateModified: LAST_REFRESH.BOTTOM_FUNNEL,
+    dateModified: data.updatedOn || LAST_REFRESH.BOTTOM_FUNNEL,
     author: {
       "@type": "Person",
       "@id": "https://georgeyachts.com/about/george-p-biniaris#person",
@@ -184,7 +184,7 @@ export default function BottomFunnelPage({ pageData }) {
             >
               {d.tagline}
             </p>
-            <LastUpdated date={LAST_REFRESH.BOTTOM_FUNNEL} />
+            <LastUpdated date={d.updatedOn || LAST_REFRESH.BOTTOM_FUNNEL} />
           </div>
         </header>
 
