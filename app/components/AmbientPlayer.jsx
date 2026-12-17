@@ -53,7 +53,7 @@ function isFrugalClient() {
   );
 }
 
-async function tryMp3(audioRef, masterGainRef) {
+async function tryMp3(audioRef, masterGainRef, heldRef) {
   try {
     if (!audioRef.current) {
       audioRef.current = new Audio(AMBIENT_MP3);
@@ -73,6 +73,8 @@ async function tryMp3(audioRef, masterGainRef) {
     // to buffer enough, and rejects on 404/decode/autoplay-block — in
     // which case we stay SILENT and the first-gesture path retries.
     await a.play();
+    // A film was opened while the track was still starting: it never begins.
+    if (heldRef.current) { a.pause(); return false; }
     // Fade gain in. 0.2 is a deliberate "background music" level - present
     // enough to set a calm, classy mood without ever competing with the page
     // (the synth's TARGET_VOLUME was tuned for ambient noise, too low for an
@@ -81,6 +83,7 @@ async function tryMp3(audioRef, masterGainRef) {
     const fadeMs = FADE_MS;
     const startTs = performance.now();
     const fade = () => {
+      if (heldRef.current) return;
       const t = Math.min(1, (performance.now() - startTs) / fadeMs);
       a.volume = target * t;
       if (t < 1) requestAnimationFrame(fade);
@@ -124,6 +127,10 @@ export default function AmbientPlayer() {
   const cleanupRef = useRef([]);
   // Phase 27e — separate ref for the HTML5 <audio> element fallback.
   const audioRef = useRef(null);
+  // 2026-12-17 (George): "όταν ανοίγω το podcast, να σταματάει η μουσική του
+  // site". True from the moment a film with sound is opened until the visitor
+  // asks for the music again with the pill.
+  const heldRef = useRef(false);
 
   // Tear down the graph (called on mute click + on unmount).
   const teardown = () => {
@@ -144,7 +151,7 @@ export default function AmbientPlayer() {
   // its graph builder from here). Jazz or silence.
   const buildAndPlay = async () => {
     if (suppressed) return false;
-    return tryMp3(audioRef, masterGainRef);
+    return tryMp3(audioRef, masterGainRef, heldRef);
   };
 
   // Phase 17d (2026-05-05) retired autoplay because (1) browser policy needs a
@@ -161,6 +168,20 @@ export default function AmbientPlayer() {
   useEffect(() => {
     return () => teardown();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The podcast players send "gy:film-open" on the press that opens the film.
+  // It is not a mute: nothing is written to the session, and the pill brings
+  // the music back.
+  useEffect(() => {
+    const hold = () => {
+      heldRef.current = true;
+      masterGainRef.current = null;
+      teardownMp3(audioRef);
+      setPlaying(false);
+    };
+    window.addEventListener("gy:film-open", hold);
+    return () => window.removeEventListener("gy:film-open", hold);
   }, []);
 
   // Toggle handler — manual button click.
@@ -195,6 +216,7 @@ export default function AmbientPlayer() {
     } else {
       // Unmute: try MP3 first, fall back to synth (this click counts
       // as the user gesture for both paths).
+      heldRef.current = false;
       const ok = await buildAndPlay();
       if (ok) {
         try { sessionStorage.removeItem(SESSION_MUTE_KEY); } catch {}
@@ -343,11 +365,11 @@ export default function AmbientPlayer() {
       window.removeEventListener("touchstart", start, true);
     };
     const start = async (e) => {
-      if (done) return;
+      if (done || heldRef.current) return;
       // 2026-07-03 — the on-open attempt above may have already begun
       // playback; the first gesture must not restart the fade.
       if (masterGainRef.current) { done = true; remove(); return; }
-      if (e && e.target && e.target.closest && e.target.closest("[data-gy-ambient-toggle]")) return;
+      if (e && e.target && e.target.closest && e.target.closest("[data-gy-ambient-toggle], [data-gy-film]")) return;
       done = true;
       remove();
       const ok = await buildAndPlay();

@@ -43,6 +43,7 @@ export default function AskGeorgeBand({ episodes = [], page = false }) {
   const railRef = useRef(null);
 
   const play = useCallback((index, at = 0) => {
+    window.dispatchEvent(new Event("gy:film-open")); // the site's music steps aside (AmbientPlayer)
     setActive(index);
     setStart(at);
     trackEvent("podcast_play", { episode: episodes[index].number, start: at });
@@ -84,7 +85,7 @@ export default function AskGeorgeBand({ episodes = [], page = false }) {
         </header>
 
         <div className={s.theatre}>
-          <div className={s.stage} ref={stageRef}>
+          <div className={s.stage} ref={stageRef} data-gy-film>
             {start !== null ? (
               <iframe
                 ref={(el) => el?.focus({ preventScroll: true })}
@@ -113,7 +114,7 @@ export default function AskGeorgeBand({ episodes = [], page = false }) {
             </p>
             <h3 className={s.sideTitle}>{ep.promise || ep.cardTitle}</h3>
             {/* Lenis owns the page's wheel; this list keeps its own. */}
-            <ol className={s.questions} data-lenis-prevent>
+            <ol className={s.questions} data-lenis-prevent data-gy-film>
               {questions.map(([t, q], i) => (
                 <li key={t}>
                   <button type="button" className={s.question} data-on={i === now || undefined} aria-current={i === now || undefined} onClick={() => play(active, t)}>
@@ -135,7 +136,7 @@ export default function AskGeorgeBand({ episodes = [], page = false }) {
                 <button type="button" aria-label="More episodes" onClick={() => nudge(1)}>&rarr;</button>
               </div>
             </div>
-            <ul className={page ? `${s.rail} ${s.grid}` : s.rail} ref={railRef}>
+            <ul className={page ? `${s.rail} ${s.grid}` : s.rail} ref={railRef} data-gy-film>
               {episodes.map((e, i) => (
                 <li key={e.slug} className={s.card} data-on={i === active || undefined}>
                   <button type="button" className={s.shot} disabled={e.sample} onClick={() => play(i)} aria-label={`Play episode ${e.number}, ${e.cardTitle}`}>

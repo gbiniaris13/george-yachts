@@ -47,7 +47,11 @@ export default function AskGeorgeVideo({ episode }) {
         ) : (
           <button
             type="button"
-            onClick={() => setPlaying(true)}
+            data-gy-film
+            onClick={() => {
+              window.dispatchEvent(new Event("gy:film-open")); // the site's music steps aside (AmbientPlayer)
+              setPlaying(true);
+            }}
             aria-label={`Play the interview, ${mins} minutes`}
             style={{ position: "absolute", inset: 0, width: "100%", height: "100%", padding: 0, border: 0, background: "none", cursor: "pointer" }}
           >

@@ -101,6 +101,7 @@ export default function YachtVideo({ video, yachtName, posterFallback, caption }
    * the native controls are already on screen, so the second press works.
    */
   function start() {
+    window.dispatchEvent(new Event("gy:film-open")); // the site's music steps aside (AmbientPlayer)
     setPlaying(true);
     const el = fileRef.current;
     if (el) {
@@ -206,6 +207,7 @@ export default function YachtVideo({ video, yachtName, posterFallback, caption }
           ) : playing ? null : (
             <button
               type="button"
+              data-gy-film
               onClick={start}
               aria-label={label}
               style={{
