@@ -1,0 +1,15 @@
+.page { min-height: 100vh; background: #0D1B2A; color: #F8F5F0; }
+.more { max-width: 1280px; margin: 0 auto; padding: clamp(44px, 5vw, 72px) clamp(20px, 4vw, 48px); }
+.more h2 { margin: 0 0 26px; font-family: var(--gy-font-display); font-weight: 250; font-size: clamp(26px, 3.4vw, 40px); }
+.episode { display: grid; gap: 14px 48px; padding: 26px 0; border-top: 1px solid rgba(218, 161, 16, 0.25); }
+.episode h3 { margin: 0; font-family: var(--gy-font-display); font-weight: 300; font-size: 24px; line-height: 1.25; }
+.episode a { color: #F7DE8A; text-underline-offset: 6px; text-decoration: underline; text-decoration-color: rgba(218, 161, 16, 0.45); }
+.episode ul { margin: 0; padding: 0; list-style: none; font-family: var(--gy-font-ui); font-size: 15px; line-height: 1.6; color: rgba(248, 245, 240, 0.8); }
+.episode li + li { margin-top: 8px; }
+@media (min-width: 900px) {
+  .episode { grid-template-columns: 372px 1fr; }
+  .episode ul { columns: 2; column-gap: 48px; }
+  .episode li { break-inside: avoid; }
+}
+.yours { margin: 0; padding-top: 26px; border-top: 1px solid rgba(218, 161, 16, 0.25); font-family: var(--gy-font-display); font-weight: 300; font-size: clamp(19px, 2vw, 24px); line-height: 1.45; }
+.yours a { color: #F7DE8A; text-underline-offset: 6px; }

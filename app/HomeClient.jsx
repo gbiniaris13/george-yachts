@@ -20,6 +20,7 @@ import InlineYachtStrip from "./components/InlineYachtStrip";
 import HomeForbesQuote from "./components/HomeForbesQuote";
 import AwardedFleet from "./components/AwardedFleet";
 import NewGeneration from "./components/NewGeneration";
+import AskGeorgeBand from "./components/AskGeorgeBand";
 
 // Dynamic imports for below-fold components — reduces initial JS bundle.
 // 2026-04-21 declutter: the following were removed from the home tree
@@ -99,6 +100,7 @@ const HomeClient = ({
   fleetForMap,
   // B.6 — three most-recent blog posts for the homepage Journal teaser
   latestPosts,
+  askGeorge = [],
 }) => {
   // 2026-08-30: monohulls ride in this pool solely so AwardedFleet can
   // show S/Y MELITI's MEDYS first place - the one surface where a hidden
@@ -225,6 +227,15 @@ const HomeClient = ({
       <section id="awarded" data-gy-reveal="up">
         <AwardedFleet fleet={fleet} />
       </section>
+
+      {/* 17/12/2026 (George): the podcast, high on the page. First what we
+          charter, then the man who answers for it, then the whole fleet.
+          Switch: ASK_GEORGE_BAND_LIVE in lib/askGeorgeEpisodes.js. */}
+      {askGeorge.length > 0 && (
+        <section id="ask-george" data-gy-reveal="up">
+          <AskGeorgeBand episodes={askGeorge} />
+        </section>
+      )}
 
       <section id="fleet" data-gy-reveal="up" data-sound-reveal>
         <FleetCTAs

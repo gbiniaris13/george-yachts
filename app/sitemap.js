@@ -1,3 +1,4 @@
+import { askGeorgeHubOn } from "@/lib/askGeorgeEpisodes";
 import { sanityClient } from "@/lib/sanity";
 import { JOURNAL_CLUSTERS } from "@/lib/journal-clusters";
 import { ISLANDS } from "@/lib/islands";
@@ -197,6 +198,8 @@ const staticRoutes = [
   // the rest of the company pages. Priority 0.7 per brief: lower
   // than homepage, higher than yacht detail pages.
   { path: "/press", priority: 0.7, changeFrequency: "monthly" },
+  // The podcast's own page, listed once it has two episodes to show.
+  ...(askGeorgeHubOn() ? [{ path: "/ask-george", priority: 0.7, changeFrequency: "weekly" }] : []),
   // Phase 4 / D1 (luxury rebuild, 2026-05-05) — credentials editorial
   // page consolidating Forbes / IYBA / MYBA-standard / Wyoming-Athens
   // dual residency. UHNW pre-deposit verification surface.

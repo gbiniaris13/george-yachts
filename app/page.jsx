@@ -1,3 +1,4 @@
+import { listAskGeorgeEpisodes } from "@/lib/askGeorgeEpisodes";
 import React from "react";
 import { FLEET_COUNT, CATAMARAN_COUNT, FLEET_COMPOSITION } from "@/lib/fleetCount";
 import ReactDOM from "react-dom";
@@ -332,6 +333,7 @@ export default async function HomePage() {
         trendingYachts={trendingYachts}
         fleetForMap={fleetForMap}
         latestPosts={latestPosts}
+        askGeorge={listAskGeorgeEpisodes()}
       />
     </>
   );
