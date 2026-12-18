@@ -167,7 +167,7 @@ function generateServiceSchema(yachts) {
       "@type": "Organization",
       name: "George Yachts Brokerage House LLC",
       url: "https://georgeyachts.com",
-      logo: "https://georgeyachts.com/images/george-yachts-logo.png",
+      logo: "https://georgeyachts.com/apple-icon.png", // 18/12/2026: the old file never existed (404)
     },
     areaServed: [
       { "@type": "AdministrativeArea", name: "Cyclades, Greece" },

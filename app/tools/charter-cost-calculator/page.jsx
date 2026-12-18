@@ -141,7 +141,6 @@ export default function ChartCostCalculatorPage() {
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "https://georgeyachts.com/" },
-          { name: "Tools", url: "https://georgeyachts.com/tools" },
           {
             name: "Charter Cost Calculator",
             url: "https://georgeyachts.com/tools/charter-cost-calculator",

@@ -61,10 +61,10 @@ const BREADCRUMB_HIERARCHIES = {
   "/greece-by-yacht": { title: "Greece by Yacht", trail: [{ name: "Journal", url: `${BASE}/blog` }] },
 
   // ─── Legal ───────────────────────────────────────────────
-  "/cookie-policy": { title: "Cookie Policy", trail: [{ name: "Legal", url: `${BASE}/terms` }] },
-  "/privacy-policy": { title: "Privacy Policy", trail: [{ name: "Legal", url: `${BASE}/terms` }] },
-  "/terms": { title: "Terms", trail: [{ name: "Legal", url: `${BASE}/terms` }] },
-  "/your-privacy-security": { title: "Your Privacy & Security", trail: [{ name: "Legal", url: `${BASE}/terms` }] },
+  "/cookie-policy": { title: "Cookie Policy", trail: [{ name: "Legal", url: `${BASE}/terms-of-service` }] },
+  "/privacy-policy": { title: "Privacy Policy", trail: [{ name: "Legal", url: `${BASE}/terms-of-service` }] },
+  "/terms": { title: "Terms", trail: [{ name: "Legal", url: `${BASE}/terms-of-service` }] },
+  "/your-privacy-security": { title: "Your Privacy & Security", trail: [{ name: "Legal", url: `${BASE}/terms-of-service` }] },
 };
 
 // Generic fallback — derive a single-segment "Home > Title" trail

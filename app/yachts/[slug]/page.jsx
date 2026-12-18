@@ -397,6 +397,15 @@ function YachtSchema({ yacht, imageUrl, slug }) {
     ].filter((prop) => prop.value),
   };
 
+  // 18/12/2026: a yacht whose rate reads "on request" has no price to give.
+  // As a Product, its price-less Offer was an error in Search Console
+  // (Product snippets and Merchant listings). Such a yacht is described as
+  // the Vehicle it is, with no Product type and no Offer.
+  if (!schema.offers?.price) {
+    schema['@type'] = 'Vehicle';
+    delete schema.offers;
+  }
+
   // 2026-09-08 — VideoObject, and why it is its own node rather than a
   // property of the yacht.
   //
