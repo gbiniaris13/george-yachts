@@ -48,6 +48,22 @@ const HERALD = {
     "George wrote this opinion piece for The National Herald, the English-language weekly of the Greek-American community. It is about what matters to his American clients in a week on a Greek yacht: value for money, trust, and time with the family.",
 };
 
+// 18 Dec 2026: George's second guest opinion piece, in Cosmos Philly (17 Dec).
+// Same rules as the Herald: written by him, one short quote and a link here,
+// never the article itself.
+const COSMOS = {
+  url: "https://cosmosphilly.com/greece-american-company-entrepreneurship/",
+  publisher: "Cosmos Philly",
+  publisherUrl: "https://cosmosphilly.com",
+  date: "17 December 2026",
+  isoDate: "2026-12-17",
+  title: "I Stayed in Greece and Built an American Company. Here Is Why It Works.",
+  pullQuote: "You can stay, and you can build.",
+  attribution: "George P. Biniaris, Founder & Managing Broker",
+  excerpt:
+    "George wrote this opinion piece for Cosmos Philly, the independent Greek-American news site of Philadelphia, published since 2011. It is about why a Greek who lives in Athens built a U.S. company to serve American families, and the third road between leaving Greece and staying.",
+};
+
 export const metadata = {
   title: "Press & Media Mentions",
   description:
@@ -134,6 +150,27 @@ function CollectionPageSchema() {
               "@type": "NewsMediaOrganization",
               name: HERALD.publisher,
               url: HERALD.publisherUrl,
+            },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          item: {
+            "@type": "OpinionNewsArticle",
+            headline: COSMOS.title,
+            url: COSMOS.url,
+            datePublished: COSMOS.isoDate,
+            author: {
+              "@type": "Person",
+              name: "George P. Biniaris",
+              jobTitle: "Founder & Managing Broker",
+              url: "https://georgeyachts.com/about/george-p-biniaris",
+            },
+            publisher: {
+              "@type": "NewsMediaOrganization",
+              name: COSMOS.publisher,
+              url: COSMOS.publisherUrl,
             },
           },
         },
@@ -653,6 +690,157 @@ export default function PressPage() {
               }}
             >
               Read it in The National Herald →
+            </a>
+          </p>
+        </article>
+      </section>
+
+      {/* Cosmos Philly, George's second guest opinion piece (17 Dec 2026). */}
+      <section
+        id="cosmos-philly"
+        aria-label="Cosmos Philly guest opinion"
+        style={{
+          scrollMarginTop: 120,
+          background: "#0D1B2A",
+          borderTop: "1px solid rgba(218, 161, 16,0.25)",
+          borderBottom: "1px solid rgba(218, 161, 16,0.25)",
+          padding: "70px 24px 80px",
+          marginBottom: 50,
+        }}
+      >
+        <article style={{ maxWidth: "880px", margin: "0 auto" }}>
+          <p
+            style={{
+              fontFamily: "'Times New Roman', Times, serif",
+              fontWeight: 700,
+              fontSize: 28,
+              letterSpacing: "-0.01em",
+              color: "#F8F5F0",
+              margin: "0 0 14px",
+              lineHeight: 1.1,
+            }}
+          >
+            {COSMOS.publisher}
+          </p>
+
+          <p
+            style={{
+              fontFamily: "var(--gy-font-ui)",
+              fontSize: 11,
+              letterSpacing: "0.32em",
+              textTransform: "uppercase",
+              color: "#DAA110",
+              fontWeight: 600,
+              margin: "0 0 22px",
+            }}
+          >
+            Guest opinion · {COSMOS.date}
+          </p>
+
+          <h2
+            style={{
+              fontFamily: "var(--gy-font-editorial)",
+              fontSize: "clamp(28px, 4vw, 48px)",
+              fontWeight: 300,
+              color: "#F8F5F0",
+              margin: "0 0 14px",
+              lineHeight: 1.18,
+              letterSpacing: "0.005em",
+            }}
+          >
+            {COSMOS.title}
+          </h2>
+
+          <p
+            style={{
+              fontFamily: "var(--gy-font-ui)",
+              fontWeight: 300,
+              fontSize: 14,
+              color: "rgba(248,245,240,0.78)",
+              margin: "0 0 36px",
+              letterSpacing: "0.05em",
+            }}
+          >
+            By{" "}
+            <Link
+              href="/about/george-p-biniaris"
+              style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}
+            >
+              George P. Biniaris
+            </Link>
+          </p>
+
+          <blockquote
+            cite={COSMOS.url}
+            style={{
+              borderLeft: "3px solid #DAA110",
+              paddingLeft: 22,
+              margin: "0 0 36px",
+            }}
+          >
+            <p
+              style={{
+                fontFamily: "var(--gy-font-editorial)",
+                fontStyle: "italic",
+                fontSize: "clamp(20px, 2.4vw, 28px)",
+                lineHeight: 1.5,
+                color: "#F8F5F0",
+                margin: "0 0 12px",
+                fontWeight: 300,
+              }}
+            >
+              &ldquo;{COSMOS.pullQuote}&rdquo;
+            </p>
+            <cite
+              style={{
+                fontFamily: "var(--gy-font-ui)",
+                fontStyle: "normal",
+                fontSize: 11,
+                letterSpacing: "0.22em",
+                textTransform: "uppercase",
+                color: "rgba(218, 161, 16,0.85)",
+                fontWeight: 600,
+              }}
+            >
+              - {COSMOS.attribution}
+            </cite>
+          </blockquote>
+
+          <p
+            style={{
+              fontFamily: "var(--gy-font-editorial)",
+              fontSize: "clamp(16px, 1.4vw, 19px)",
+              lineHeight: 1.75,
+              color: "rgba(248,245,240,0.85)",
+              margin: "0 0 40px",
+              fontWeight: 300,
+            }}
+          >
+            {COSMOS.excerpt}
+          </p>
+
+          <p>
+            <a
+              href={COSMOS.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="Read"
+              style={{
+                display: "inline-block",
+                padding: "14px 30px",
+                background:
+                  "linear-gradient(135deg, #B58A0A 0%, #F0C756 38%, #DAA110 62%, #B58A0A 100%)",
+                color: "#0D1B2A",
+                fontFamily: "var(--gy-font-ui)",
+                fontSize: 11,
+                letterSpacing: "0.32em",
+                textTransform: "uppercase",
+                fontWeight: 700,
+                textDecoration: "none",
+                border: "1px solid rgba(218, 161, 16,0.6)",
+              }}
+            >
+              Read it in Cosmos Philly →
             </a>
           </p>
         </article>
