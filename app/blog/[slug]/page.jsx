@@ -26,6 +26,8 @@ import { titleField } from "@/lib/seoTitle";
 import { sortYachtsByPrice } from "@/lib/pricing";
 import { getAskGeorgeEpisode, askGeorgeVideoSchema } from "@/lib/askGeorgeEpisodes";
 import AskGeorgeVideo from "./AskGeorgeVideo";
+import AskGeorgeTranscript from "./AskGeorgeTranscript";
+import { getAskGeorgeTranscript, askGeorgeTranscriptText } from "@/lib/askGeorgeTranscripts";
 
 // The Journal's ten most-seen articles on Google (impressions, 20/9 to 17/10)
 // carry a second three-field brief at the end of the piece. Add a slug when a
@@ -350,6 +352,7 @@ const ArticlePage = async ({ params }) => {
   const answerUnit = getBlogAnswerUnit(slug);
   const bridge = getBlogBridge(slug);
   const askGeorgeEpisode = getAskGeorgeEpisode(slug);
+  const askGeorgeTranscript = askGeorgeEpisode ? getAskGeorgeTranscript(slug) : null;
   const leadQuestion = answerUnit
     ? [
         {
@@ -423,7 +426,7 @@ const ArticlePage = async ({ params }) => {
   return (
     <div className="min-h-screen bg-[#0D1B2A] font-sans selection:bg-[#DAA110] selection:text-black">
       <JsonLd data={articleSchema} />
-      {askGeorgeEpisode && <JsonLd data={askGeorgeVideoSchema(askGeorgeEpisode, slug)} />}
+      {askGeorgeEpisode && <JsonLd data={askGeorgeVideoSchema(askGeorgeEpisode, slug, askGeorgeTranscript ? askGeorgeTranscriptText(askGeorgeTranscript) : null)} />}
       {faqSchema && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       )}
@@ -652,6 +655,8 @@ const ArticlePage = async ({ params }) => {
           <article className="editorial-content [&_p]:mb-10 [&_p]:leading-[2] [&_p]:text-white/60 [&_p]:text-[1.05rem] [&_p:first-of-type]:text-white/80 [&_p:first-of-type]:text-[1.15rem] [&_p:first-of-type]:leading-[1.85]">
             <PortableText value={enhancedBody} components={RichTextComponents} />
           </article>
+
+          {askGeorgeTranscript && <AskGeorgeTranscript lines={askGeorgeTranscript} />}
 
           {/* 2026-10-22 (George, after the Monday 19/10 measurement held: 12
               requests in 14 days against 8): the ten articles that carry most
