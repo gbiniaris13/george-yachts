@@ -143,6 +143,8 @@ export default function AwardedFleet({ fleet = [] }) {
   // Google reads this. The homepage is where these sixteen have the best
   // chance of being understood as a set rather than sixteen listings; the
   // full Product nodes with offers and images live on the awards page.
+  // 18/12/2026: a plain list of links. As "Product" without a price, Google
+  // counted every yacht here as an invalid product snippet (17 errors).
   const itemList = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -151,14 +153,8 @@ export default function AwardedFleet({ fleet = [] }) {
     itemListElement: winners.map((w, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: {
-        "@type": "Product",
-        name: w.name,
-        url: `https://georgeyachts.com/yachts/${w.slug}`,
-        award: awardsFor(w.slug).map(
-          (a) => `${a.award}, ${a.organiser} ${a.year}`
-        ),
-      },
+      name: w.name,
+      url: `https://georgeyachts.com/yachts/${w.slug}`,
     })),
   };
 
