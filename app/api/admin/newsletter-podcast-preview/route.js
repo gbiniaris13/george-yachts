@@ -15,6 +15,7 @@ import { validateNewsletterContent } from "@/lib/newsletter/validator";
 import { buildNewsletterEmail } from "@/lib/newsletter/email-template";
 import { unsubscribeUrlFor } from "@/lib/newsletter/resend";
 import { episodesDue, quietDay } from "@/lib/newsletter/podcast-send";
+import { syncHelmClients, helmStatuses } from "@/lib/newsletter/helm-sync";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -50,8 +51,18 @@ export async function GET(request) {
   if (url.searchParams.get("html") === "1") {
     return new NextResponse(email.html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
   }
+  // What the Helm link would do today. Counts only, nothing is written.
+  let helm = null;
+  if (stream === "bridge") {
+    try {
+      helm = await syncHelmClients({ stream, statuses: await helmStatuses(ASK_GEORGE_LETTER.helmStatuses), dryRun: true });
+    } catch (err) {
+      helm = { ok: false, error: String(err?.message || err) };
+    }
+  }
   return NextResponse.json({
     ok: validation.ok,
+    helm,
     stream,
     episode: slug,
     subject: built.subject,
