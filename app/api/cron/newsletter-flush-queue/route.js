@@ -94,7 +94,7 @@ async function flushOneDraft(draftId, headroom) {
       // current one is still being delivered to late recipients.
       try {
         await kvSet(
-          `last_send_at:${draft.stream}`,
+          draft.content_type === "podcast" ? `last_send_at:${draft.stream}:podcast` : `last_send_at:${draft.stream}`,
           new Date().toISOString(),
         );
         await kvSadd("recent_sends", draftId);
@@ -187,7 +187,7 @@ async function flushOneDraft(draftId, headroom) {
     // The cadence gate in auto-crons reads this key.
     try {
       await kvSet(
-        `last_send_at:${draft.stream}`,
+        draft.content_type === "podcast" ? `last_send_at:${draft.stream}:podcast` : `last_send_at:${draft.stream}`,
         new Date().toISOString(),
       );
     } catch {

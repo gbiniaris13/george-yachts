@@ -53,6 +53,7 @@ import {
 import { assembleBody } from "@/lib/newsletter/body-assembler";
 import { validateNewsletterContent } from "@/lib/newsletter/validator";
 import { enforceRouting, STREAMS } from "@/lib/newsletter/router";
+import { getAskGeorgeEpisode } from "@/lib/askGeorgeEpisodes";
 import { sendDraftApprovalCard, sendTelegramText } from "@/lib/newsletter/telegram";
 
 export const dynamic = "force-dynamic";
@@ -86,6 +87,7 @@ async function buildOneDraft({
   yacht,
   post,
   yachts,
+  episode,
 }) {
   // Assemble body per stream voice
   const built = assembleBody({
@@ -94,6 +96,7 @@ async function buildOneDraft({
     yacht,
     post,
     yachts,
+    episode,
     george_angle: payload.george_angle,
     headline: payload.headline,
     signal_text: payload.signal_text,
@@ -164,6 +167,7 @@ async function buildOneDraft({
       // intel queue entry, the cron passes the entry coordinates so
       // the audit trail (and any future state-tracking) survives.
       queue_entry: payload.queue_entry ?? null,
+      episode_slug: episode?.slug ?? null,
     },
   };
 
@@ -314,7 +318,17 @@ export async function POST(request) {
   let yacht = null;
   let post = null;
   let yachts = null;
-  if (
+  let episode = null;
+  if (content_type === "podcast") {
+    // 19/12/2026. Only an episode that is live on the site can be written
+    // about; the letter is built from its entry and nothing else.
+    const slug = String(payload.episode_slug ?? "").trim();
+    const ep = slug ? getAskGeorgeEpisode(slug) : null;
+    if (!ep || !ep.live) {
+      return NextResponse.json({ error: "episode_slug must name a live Ask George episode" }, { status: 404 });
+    }
+    episode = { slug, ...ep };
+  } else if (
     content_type === "announcement" ||
     content_type === "offer" ||
     content_type === "spotlight"
@@ -438,6 +452,7 @@ export async function POST(request) {
         yacht,
         post,
         yachts,
+        episode,
       });
       results.push(r);
     } catch (err) {
