@@ -1,16 +1,18 @@
-// Tier 1.2 (Roberto Forbes integration brief, May 2026) — /press
+// /press: Press & Media Mentions hub.
 //
-// Press & Media Mentions hub. Currently one entry (Forbes May 2026)
-// but the layout accepts more press cards as they land — sortable by
-// date descending. Future entries follow the same template (logo,
-// date, title, byline, pull quote, excerpt, CTA).
+// Layout (20 Dec 2026): hero, a row of publication names, then one card
+// per publication with a clipping of the article beside the text. Cards
+// sit in two groups, "Written about us" and "Written by George", and the
+// Forbes Q&A closes the page. A new mention is one more object in ENTRIES
+// plus one more ListItem in the schema.
 //
-// Server-rendered: every word of the Forbes mention sits in the
-// initial HTML response so Googlebot, ChatGPT, Perplexity, Claude,
-// and Gemini can read the credential without JavaScript.
+// Server-rendered: every word sits in the initial HTML response so
+// Googlebot, ChatGPT, Perplexity, Claude, and Gemini can read the
+// credential without JavaScript.
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
@@ -63,6 +65,138 @@ const COSMOS = {
   excerpt:
     "George wrote this opinion piece for Cosmos Philly, the independent Greek-American news site of Philadelphia, published since 2011. It is about why a Greek who lives in Athens built a U.S. company to serve American families, and the third road between leaving Greece and staying.",
 };
+
+// 20 Dec 2026: Arxipelagos, a Greek maritime news portal, ran our press
+// release on the Ask George podcast as a news item, in Greek. It is news
+// about us written up by them, so it sits under coverage, and the card
+// says plainly that it is in Greek: the headline is our translation, the
+// original Greek title sits under it and in the schema. The quote is George's own line from
+// the release, translated.
+const ARX = {
+  url:
+    "https://arxipelagos.gr/george-yachts-%ce%bd%ce%ad%ce%bf-podcast-%ce%b3%ce%b9%ce%b1-%cf%84%ce%b9%cf%82-%ce%bd%ce%b1%cf%85%ce%bb%cf%8e%cf%83%ce%b5%ce%b9%cf%82-%cf%83%ce%ba%ce%b1%cf%86%cf%8e%ce%bd-%cf%83%cf%84%ce%b7%ce%bd/",
+  publisher: "Arxipelagos",
+  publisherUrl: "https://arxipelagos.gr",
+  date: "20 December 2026",
+  isoDate: "2026-12-20",
+  title:
+    "George Yachts: Νέο podcast για τις ναυλώσεις σκαφών στην Ελλάδα",
+  titleEnglish: "George Yachts: a new podcast on yacht charters in Greece",
+  authorName: "Konstantinos Papadopoulos",
+  pullQuote:
+    "Guests ask us the same questions before they book a week on a yacht. We decided to answer them in public, every Thursday.",
+  attribution: "George P. Biniaris, translated from the Greek",
+  excerpt:
+    "Arxipelagos, a Greek maritime news portal, reported the launch of Ask George, the weekly podcast where George answers the questions guests ask before a crewed charter week in Greece. New episodes come out every Thursday on Spotify, Apple Podcasts, Amazon Music and YouTube.",
+};
+
+// One list drives the publications row, the cards and their order. Every
+// card shows a clipping (masthead and headline as published), the text
+// wordmark, one short quote and a link out. Never the article itself.
+const ENTRIES = [
+  {
+    id: "forbes",
+    ariaLabel: "Forbes feature",
+    publisher: "Forbes",
+    host: "forbes.com",
+    kicker: `As Featured · ${FORBES.date}`,
+    title: FORBES.title,
+    byline: `${FORBES.authorName}, ${FORBES.authorRole}`,
+    pullQuote: FORBES.pullQuote,
+    attribution: FORBES.attribution,
+    excerpt: FORBES.excerpt,
+    url: FORBES.url,
+    cta: "Read the full article on Forbes",
+    image: "/images/press/forbes.jpg",
+    imageAlt: `The Forbes article page: ${FORBES.title}`,
+  },
+  {
+    id: "arxipelagos",
+    ariaLabel: "Arxipelagos news item",
+    publisher: ARX.publisher,
+    host: "arxipelagos.gr",
+    kicker: `News · ${ARX.date} · In Greek`,
+    title: ARX.titleEnglish,
+    titleOriginal: ARX.title,
+    byline: ARX.authorName,
+    pullQuote: ARX.pullQuote,
+    attribution: ARX.attribution,
+    excerpt: ARX.excerpt,
+    url: ARX.url,
+    cta: "Read it on Arxipelagos, in Greek",
+    image: "/images/press/arxipelagos.jpg",
+    imageAlt:
+      "The Arxipelagos article page on the launch of the Ask George podcast",
+  },
+  {
+    id: "national-herald",
+    ariaLabel: "The National Herald guest opinion",
+    publisher: HERALD.publisher,
+    host: "thenationalherald.com",
+    kicker: `Guest opinion · ${HERALD.date}`,
+    title: HERALD.title,
+    byGeorge: true,
+    pullQuote: HERALD.pullQuote,
+    attribution: HERALD.attribution,
+    excerpt: HERALD.excerpt,
+    url: HERALD.url,
+    cta: "Read it in The National Herald",
+    image: "/images/press/national-herald.jpg",
+    imageAlt: `The National Herald article page: ${HERALD.title}`,
+  },
+  {
+    id: "cosmos-philly",
+    ariaLabel: "Cosmos Philly guest opinion",
+    publisher: COSMOS.publisher,
+    host: "cosmosphilly.com",
+    kicker: `Guest opinion · ${COSMOS.date}`,
+    title: COSMOS.title,
+    byGeorge: true,
+    pullQuote: COSMOS.pullQuote,
+    attribution: COSMOS.attribution,
+    excerpt: COSMOS.excerpt,
+    url: COSMOS.url,
+    cta: "Read it in Cosmos Philly",
+    image: "/images/press/cosmos-philly.jpg",
+    imageAlt: `The Cosmos Philly article page: ${COSMOS.title}`,
+  },
+];
+
+// Written about us, then written by George. The split keeps the page
+// honest: an opinion piece is never shown as coverage.
+const GROUPS = [
+  { label: "Written about us", ids: ["forbes", "arxipelagos"] },
+  { label: "Written by George", ids: ["national-herald", "cosmos-philly"] },
+];
+
+// Plain CSS because the two-column card needs a media query, which inline
+// styles cannot carry. Every class is prefixed gyp- and used only here.
+const PRESS_CSS = `
+.gyp-eyebrow{font-family:var(--gy-font-ui);font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:#DAA110;font-weight:600;text-align:center;max-width:none}
+.gyp-row-wrap{padding:0 24px 64px;max-width:1100px;margin:0 auto;text-align:center}
+.gyp-row{list-style:none;margin:0;padding:26px 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 52px;border-top:1px solid rgba(218,161,16,.25);border-bottom:1px solid rgba(218,161,16,.25)}
+.gyp-row li{margin:0;padding:0}
+.gyp-wordmark{font-family:'Times New Roman',Times,serif;font-weight:700;font-size:22px;letter-spacing:-.01em;color:rgba(248,245,240,.82);text-decoration:none;transition:color .3s ease}
+.gyp-wordmark:hover,.gyp-wordmark:focus-visible{color:#F0C756}
+.gyp-group{display:flex;align-items:center;justify-content:center;gap:22px;padding:26px 24px 0;max-width:1180px;margin:0 auto}
+.gyp-group-rule{flex:1;height:1px;background:rgba(218,161,16,.25);max-width:320px}
+.gyp-section{scroll-margin-top:120px;padding:64px 24px 72px}
+.gyp-entry{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:64px;align-items:center;max-width:1180px;margin:0 auto}
+.gyp-entry--flip .gyp-clip{order:2}
+.gyp-clip{margin:0}
+.gyp-clip-frame{display:block;padding:10px;background:rgba(248,245,240,.04);border:1px solid rgba(218,161,16,.4);box-shadow:0 34px 60px -34px rgba(0,0,0,.85)}
+.gyp-clip-frame img{display:block;width:100%;height:auto}
+.gyp-clip-caption{font-family:var(--gy-font-ui);font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:rgba(248,245,240,.5);font-weight:500;margin-top:14px}
+.gyp-kicker{font-family:var(--gy-font-ui);font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#DAA110;font-weight:600;margin:0 0 22px;line-height:1.7}
+@media (max-width:960px){
+.gyp-entry{grid-template-columns:minmax(0,1fr);gap:36px;max-width:640px}
+.gyp-entry--flip .gyp-clip{order:0}
+.gyp-section{padding:44px 24px 52px}
+.gyp-row{gap:14px 34px}
+.gyp-wordmark{font-size:19px}
+.gyp-group-rule{max-width:60px}
+}
+`;
 
 export const metadata = {
   title: "Press & Media Mentions",
@@ -171,6 +305,31 @@ function CollectionPageSchema() {
               "@type": "NewsMediaOrganization",
               name: COSMOS.publisher,
               url: COSMOS.publisherUrl,
+            },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
+          item: {
+            "@type": "NewsArticle",
+            headline: ARX.title,
+            inLanguage: "el",
+            url: ARX.url,
+            datePublished: ARX.isoDate,
+            author: {
+              "@type": "Person",
+              name: ARX.authorName,
+            },
+            publisher: {
+              "@type": "Organization",
+              name: ARX.publisher,
+              url: ARX.publisherUrl,
+            },
+            mentions: {
+              "@type": "Organization",
+              name: "George Yachts",
+              url: "https://georgeyachts.com",
             },
           },
         },
@@ -302,162 +461,230 @@ export default function PressPage() {
         </p>
       </section>
 
-      {/* Featured entry, Forbes */}
-      <section
-        aria-label="Forbes feature"
-        style={{
-          background: "#0D1B2A",
-          borderTop: "1px solid rgba(218, 161, 16,0.25)",
-          borderBottom: "1px solid rgba(218, 161, 16,0.25)",
-          padding: "70px 24px 80px",
-        }}
-      >
-        <article
-          style={{
-            maxWidth: "880px",
-            margin: "0 auto",
-          }}
-        >
-          {/* Forbes wordmark, text-based, intentionally smaller than
-              the George Yachts header logo so the brand-equality rule
-              from the brief holds. */}
-          <p
-            style={{
-              fontFamily: "'Times New Roman', Times, serif",
-              fontWeight: 700,
-              fontSize: 32,
-              letterSpacing: "-0.02em",
-              color: "#F8F5F0",
-              margin: "0 0 14px",
-              lineHeight: 1,
-            }}
-          >
-            Forbes
-          </p>
+      <style dangerouslySetInnerHTML={{ __html: PRESS_CSS }} />
 
-          <p
-            style={{
-              fontFamily: "var(--gy-font-ui)",
-              fontSize: 11,
-              letterSpacing: "0.32em",
-              textTransform: "uppercase",
-              color: "#DAA110",
-              fontWeight: 600,
-              margin: "0 0 22px",
-            }}
-          >
-            As Featured · {FORBES.date}
-          </p>
+      {/* Publications row: one glance tells the visitor who has published
+          us. Text wordmarks only, each a link to its entry below. */}
+      <nav aria-label="Publications" className="gyp-row-wrap">
+        <p className="gyp-eyebrow" style={{ margin: "0 0 22px" }}>
+          Publications
+        </p>
+        <ul className="gyp-row">
+          {ENTRIES.map((e) => (
+            <li key={e.id}>
+              <a href={`#${e.id}`} className="gyp-wordmark">
+                {e.publisher}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-          <h2
-            style={{
-              fontFamily: "var(--gy-font-editorial)",
-              fontSize: "clamp(28px, 4vw, 48px)",
-              fontWeight: 300,
-              color: "#F8F5F0",
-              margin: "0 0 14px",
-              lineHeight: 1.18,
-              letterSpacing: "0.005em",
-            }}
-          >
-            {FORBES.title}
-          </h2>
-
-          <p
-            style={{
-              fontFamily: "var(--gy-font-ui)",
-              fontWeight: 300,
-              fontSize: 14,
-              color: "rgba(248,245,240,0.78)",
-              margin: "0 0 36px",
-              letterSpacing: "0.05em",
-            }}
-          >
-            By {FORBES.authorName}, {FORBES.authorRole}
-          </p>
-
-          {/* Pull quote, Cormorant italic 24px, gold left rule 3px */}
-          <blockquote
-            cite={FORBES.url}
-            style={{
-              borderLeft: "3px solid #DAA110",
-              paddingLeft: 22,
-              margin: "0 0 36px",
-            }}
-          >
-            <p
-              style={{
-                fontFamily: "var(--gy-font-editorial)",
-                fontStyle: "italic",
-                fontSize: "clamp(20px, 2.4vw, 28px)",
-                lineHeight: 1.5,
-                color: "#F8F5F0",
-                margin: "0 0 12px",
-                fontWeight: 300,
-              }}
-            >
-              &ldquo;{FORBES.pullQuote}&rdquo;
+      {GROUPS.map((group) => (
+        <div key={group.label}>
+          <div className="gyp-group">
+            <span aria-hidden="true" className="gyp-group-rule" />
+            <p className="gyp-eyebrow" style={{ margin: 0 }}>
+              {group.label}
             </p>
-            <cite
-              style={{
-                fontFamily: "var(--gy-font-ui)",
-                fontStyle: "normal",
-                fontSize: 11,
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
-                color: "rgba(218, 161, 16,0.85)",
-                fontWeight: 600,
-              }}
-            >
-              - {FORBES.attribution}
-            </cite>
-          </blockquote>
+            <span aria-hidden="true" className="gyp-group-rule" />
+          </div>
+          {group.ids.map((id) => {
+            const e = ENTRIES.find((x) => x.id === id);
+            const flip = ENTRIES.indexOf(e) % 2 === 1;
+            return (
+              <section
+                key={e.id}
+                id={e.id}
+                aria-label={e.ariaLabel}
+                className="gyp-section"
+              >
+                <article className={`gyp-entry${flip ? " gyp-entry--flip" : ""}`}>
+                  {/* The clipping: the article as it appears at the
+                      publisher, cropped to masthead and headline. */}
+                  <figure className="gyp-clip">
+                    <a
+                      href={e.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="Read"
+                      className="gyp-clip-frame"
+                    >
+                      <Image
+                        src={e.image}
+                        alt={e.imageAlt}
+                        width={1600}
+                        height={1000}
+                        sizes="(max-width: 960px) 100vw, 560px"
+                      />
+                    </a>
+                    <figcaption className="gyp-clip-caption">
+                      As published on {e.host}
+                    </figcaption>
+                  </figure>
 
-          <p
-            style={{
-              fontFamily: "var(--gy-font-editorial)",
-              fontSize: "clamp(16px, 1.4vw, 19px)",
-              lineHeight: 1.75,
-              color: "rgba(248,245,240,0.85)",
-              margin: "0 0 40px",
-              fontWeight: 300,
-            }}
-          >
-            {FORBES.excerpt}
-          </p>
+                  <div>
+                    {/* Text wordmark, intentionally smaller than the George
+                        Yachts header logo so the brand-equality rule holds. */}
+                    <p
+                      style={{
+                        fontFamily: "'Times New Roman', Times, serif",
+                        fontWeight: 700,
+                        fontSize: 28,
+                        letterSpacing: "-0.01em",
+                        color: "#F8F5F0",
+                        margin: "0 0 14px",
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      {e.publisher}
+                    </p>
 
-          <p>
-            <a
-              href={FORBES.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="Read"
-              style={{
-                display: "inline-block",
-                padding: "14px 30px",
-                background:
-                  "linear-gradient(135deg, #B58A0A 0%, #F0C756 38%, #DAA110 62%, #B58A0A 100%)",
-                color: "#0D1B2A",
-                fontFamily: "var(--gy-font-ui)",
-                fontSize: 11,
-                letterSpacing: "0.32em",
-                textTransform: "uppercase",
-                fontWeight: 700,
-                textDecoration: "none",
-                border: "1px solid rgba(218, 161, 16,0.6)",
-              }}
-            >
-              Read the full article on Forbes →
-            </a>
-          </p>
-        </article>
-      </section>
+                    <p className="gyp-kicker">{e.kicker}</p>
+
+                    <h2
+                      style={{
+                        fontFamily: "var(--gy-font-editorial)",
+                        fontSize: "clamp(26px, 3vw, 40px)",
+                        fontWeight: 300,
+                        color: "#F8F5F0",
+                        margin: "0 0 14px",
+                        lineHeight: 1.2,
+                        letterSpacing: "0.005em",
+                      }}
+                    >
+                      {e.title}
+                    </h2>
+
+                    {e.titleOriginal ? (
+                      <p
+                        style={{
+                          fontFamily: "var(--gy-font-ui)",
+                          fontSize: 14,
+                          color: "rgba(248,245,240,0.65)",
+                          margin: "0 0 14px",
+                          lineHeight: 1.6,
+                          fontWeight: 300,
+                        }}
+                      >
+                        Original title: <span lang="el">{e.titleOriginal}</span>
+                      </p>
+                    ) : null}
+
+                    <p
+                      style={{
+                        fontFamily: "var(--gy-font-ui)",
+                        fontWeight: 300,
+                        fontSize: 14,
+                        color: "rgba(248,245,240,0.78)",
+                        margin: "0 0 32px",
+                        letterSpacing: "0.05em",
+                      }}
+                    >
+                      By{" "}
+                      {e.byGeorge ? (
+                        <Link
+                          href="/about/george-p-biniaris"
+                          style={{
+                            color: "inherit",
+                            textDecoration: "underline",
+                            textUnderlineOffset: 3,
+                          }}
+                        >
+                          George P. Biniaris
+                        </Link>
+                      ) : (
+                        e.byline
+                      )}
+                    </p>
+
+                    <blockquote
+                      cite={e.url}
+                      style={{
+                        borderLeft: "3px solid #DAA110",
+                        paddingLeft: 22,
+                        margin: "0 0 32px",
+                      }}
+                    >
+                      <p
+                        style={{
+                          fontFamily: "var(--gy-font-editorial)",
+                          fontStyle: "italic",
+                          fontSize: "clamp(19px, 2vw, 25px)",
+                          lineHeight: 1.5,
+                          color: "#F8F5F0",
+                          margin: "0 0 12px",
+                          fontWeight: 300,
+                        }}
+                      >
+                        &ldquo;{e.pullQuote}&rdquo;
+                      </p>
+                      <cite
+                        style={{
+                          fontFamily: "var(--gy-font-ui)",
+                          fontStyle: "normal",
+                          fontSize: 11,
+                          letterSpacing: "0.22em",
+                          textTransform: "uppercase",
+                          color: "rgba(218, 161, 16,0.85)",
+                          fontWeight: 600,
+                        }}
+                      >
+                        - {e.attribution}
+                      </cite>
+                    </blockquote>
+
+                    <p
+                      style={{
+                        fontFamily: "var(--gy-font-editorial)",
+                        fontSize: "clamp(16px, 1.3vw, 18px)",
+                        lineHeight: 1.75,
+                        color: "rgba(248,245,240,0.85)",
+                        margin: "0 0 36px",
+                        fontWeight: 300,
+                      }}
+                    >
+                      {e.excerpt}
+                    </p>
+
+                    <p style={{ margin: 0 }}>
+                      <a
+                        href={e.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor="Read"
+                        style={{
+                          display: "inline-block",
+                          padding: "14px 30px",
+                          background:
+                            "linear-gradient(135deg, #B58A0A 0%, #F0C756 38%, #DAA110 62%, #B58A0A 100%)",
+                          color: "#0D1B2A",
+                          fontFamily: "var(--gy-font-ui)",
+                          fontSize: 11,
+                          letterSpacing: "0.32em",
+                          textTransform: "uppercase",
+                          fontWeight: 700,
+                          textDecoration: "none",
+                          border: "1px solid rgba(218, 161, 16,0.6)",
+                        }}
+                      >
+                        {e.cta} →
+                      </a>
+                    </p>
+                  </div>
+                </article>
+              </section>
+            );
+          })}
+        </div>
+      ))}
 
       {/* Addendum v2, About this Feature (Q&A block).
           AI-search engines extract answers in Q&A format. The visible
           copy + the matching FAQPage JSON-LD make this page the
           primary citation source for AI-generated answers about
-          "George Yachts in Forbes". Server-rendered. */}
+          "George Yachts in Forbes". Server-rendered. Sits after all four
+          cards (20 Dec 2026) so it no longer splits the list in two. */}
       <section
         aria-label="About this feature - frequently asked questions"
         style={{
@@ -487,7 +714,7 @@ export default function PressPage() {
             textAlign: "center",
           }}
         >
-          About this feature
+          About the Forbes feature
         </p>
 
         {[
@@ -541,333 +768,6 @@ export default function PressPage() {
             </p>
           </div>
         ))}
-      </section>
-
-      {/* The National Herald, George's guest opinion piece. Sits after the
-          Forbes Q&A so "About this feature" still refers to Forbes. */}
-      <section
-        id="national-herald"
-        aria-label="The National Herald guest opinion"
-        style={{
-          scrollMarginTop: 120,
-          background: "#0D1B2A",
-          borderTop: "1px solid rgba(218, 161, 16,0.25)",
-          borderBottom: "1px solid rgba(218, 161, 16,0.25)",
-          padding: "70px 24px 80px",
-          marginBottom: 50,
-        }}
-      >
-        <article style={{ maxWidth: "880px", margin: "0 auto" }}>
-          <p
-            style={{
-              fontFamily: "'Times New Roman', Times, serif",
-              fontWeight: 700,
-              fontSize: 28,
-              letterSpacing: "-0.01em",
-              color: "#F8F5F0",
-              margin: "0 0 14px",
-              lineHeight: 1.1,
-            }}
-          >
-            {HERALD.publisher}
-          </p>
-
-          <p
-            style={{
-              fontFamily: "var(--gy-font-ui)",
-              fontSize: 11,
-              letterSpacing: "0.32em",
-              textTransform: "uppercase",
-              color: "#DAA110",
-              fontWeight: 600,
-              margin: "0 0 22px",
-            }}
-          >
-            Guest opinion · {HERALD.date}
-          </p>
-
-          <h2
-            style={{
-              fontFamily: "var(--gy-font-editorial)",
-              fontSize: "clamp(28px, 4vw, 48px)",
-              fontWeight: 300,
-              color: "#F8F5F0",
-              margin: "0 0 14px",
-              lineHeight: 1.18,
-              letterSpacing: "0.005em",
-            }}
-          >
-            {HERALD.title}
-          </h2>
-
-          <p
-            style={{
-              fontFamily: "var(--gy-font-ui)",
-              fontWeight: 300,
-              fontSize: 14,
-              color: "rgba(248,245,240,0.78)",
-              margin: "0 0 36px",
-              letterSpacing: "0.05em",
-            }}
-          >
-            By{" "}
-            <Link
-              href="/about/george-p-biniaris"
-              style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}
-            >
-              George P. Biniaris
-            </Link>
-          </p>
-
-          <blockquote
-            cite={HERALD.url}
-            style={{
-              borderLeft: "3px solid #DAA110",
-              paddingLeft: 22,
-              margin: "0 0 36px",
-            }}
-          >
-            <p
-              style={{
-                fontFamily: "var(--gy-font-editorial)",
-                fontStyle: "italic",
-                fontSize: "clamp(20px, 2.4vw, 28px)",
-                lineHeight: 1.5,
-                color: "#F8F5F0",
-                margin: "0 0 12px",
-                fontWeight: 300,
-              }}
-            >
-              &ldquo;{HERALD.pullQuote}&rdquo;
-            </p>
-            <cite
-              style={{
-                fontFamily: "var(--gy-font-ui)",
-                fontStyle: "normal",
-                fontSize: 11,
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
-                color: "rgba(218, 161, 16,0.85)",
-                fontWeight: 600,
-              }}
-            >
-              - {HERALD.attribution}
-            </cite>
-          </blockquote>
-
-          <p
-            style={{
-              fontFamily: "var(--gy-font-editorial)",
-              fontSize: "clamp(16px, 1.4vw, 19px)",
-              lineHeight: 1.75,
-              color: "rgba(248,245,240,0.85)",
-              margin: "0 0 40px",
-              fontWeight: 300,
-            }}
-          >
-            {HERALD.excerpt}
-          </p>
-
-          <p>
-            <a
-              href={HERALD.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="Read"
-              style={{
-                display: "inline-block",
-                padding: "14px 30px",
-                background:
-                  "linear-gradient(135deg, #B58A0A 0%, #F0C756 38%, #DAA110 62%, #B58A0A 100%)",
-                color: "#0D1B2A",
-                fontFamily: "var(--gy-font-ui)",
-                fontSize: 11,
-                letterSpacing: "0.32em",
-                textTransform: "uppercase",
-                fontWeight: 700,
-                textDecoration: "none",
-                border: "1px solid rgba(218, 161, 16,0.6)",
-              }}
-            >
-              Read it in The National Herald →
-            </a>
-          </p>
-        </article>
-      </section>
-
-      {/* Cosmos Philly, George's second guest opinion piece (17 Dec 2026). */}
-      <section
-        id="cosmos-philly"
-        aria-label="Cosmos Philly guest opinion"
-        style={{
-          scrollMarginTop: 120,
-          background: "#0D1B2A",
-          borderTop: "1px solid rgba(218, 161, 16,0.25)",
-          borderBottom: "1px solid rgba(218, 161, 16,0.25)",
-          padding: "70px 24px 80px",
-          marginBottom: 50,
-        }}
-      >
-        <article style={{ maxWidth: "880px", margin: "0 auto" }}>
-          <p
-            style={{
-              fontFamily: "'Times New Roman', Times, serif",
-              fontWeight: 700,
-              fontSize: 28,
-              letterSpacing: "-0.01em",
-              color: "#F8F5F0",
-              margin: "0 0 14px",
-              lineHeight: 1.1,
-            }}
-          >
-            {COSMOS.publisher}
-          </p>
-
-          <p
-            style={{
-              fontFamily: "var(--gy-font-ui)",
-              fontSize: 11,
-              letterSpacing: "0.32em",
-              textTransform: "uppercase",
-              color: "#DAA110",
-              fontWeight: 600,
-              margin: "0 0 22px",
-            }}
-          >
-            Guest opinion · {COSMOS.date}
-          </p>
-
-          <h2
-            style={{
-              fontFamily: "var(--gy-font-editorial)",
-              fontSize: "clamp(28px, 4vw, 48px)",
-              fontWeight: 300,
-              color: "#F8F5F0",
-              margin: "0 0 14px",
-              lineHeight: 1.18,
-              letterSpacing: "0.005em",
-            }}
-          >
-            {COSMOS.title}
-          </h2>
-
-          <p
-            style={{
-              fontFamily: "var(--gy-font-ui)",
-              fontWeight: 300,
-              fontSize: 14,
-              color: "rgba(248,245,240,0.78)",
-              margin: "0 0 36px",
-              letterSpacing: "0.05em",
-            }}
-          >
-            By{" "}
-            <Link
-              href="/about/george-p-biniaris"
-              style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}
-            >
-              George P. Biniaris
-            </Link>
-          </p>
-
-          <blockquote
-            cite={COSMOS.url}
-            style={{
-              borderLeft: "3px solid #DAA110",
-              paddingLeft: 22,
-              margin: "0 0 36px",
-            }}
-          >
-            <p
-              style={{
-                fontFamily: "var(--gy-font-editorial)",
-                fontStyle: "italic",
-                fontSize: "clamp(20px, 2.4vw, 28px)",
-                lineHeight: 1.5,
-                color: "#F8F5F0",
-                margin: "0 0 12px",
-                fontWeight: 300,
-              }}
-            >
-              &ldquo;{COSMOS.pullQuote}&rdquo;
-            </p>
-            <cite
-              style={{
-                fontFamily: "var(--gy-font-ui)",
-                fontStyle: "normal",
-                fontSize: 11,
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
-                color: "rgba(218, 161, 16,0.85)",
-                fontWeight: 600,
-              }}
-            >
-              - {COSMOS.attribution}
-            </cite>
-          </blockquote>
-
-          <p
-            style={{
-              fontFamily: "var(--gy-font-editorial)",
-              fontSize: "clamp(16px, 1.4vw, 19px)",
-              lineHeight: 1.75,
-              color: "rgba(248,245,240,0.85)",
-              margin: "0 0 40px",
-              fontWeight: 300,
-            }}
-          >
-            {COSMOS.excerpt}
-          </p>
-
-          <p>
-            <a
-              href={COSMOS.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="Read"
-              style={{
-                display: "inline-block",
-                padding: "14px 30px",
-                background:
-                  "linear-gradient(135deg, #B58A0A 0%, #F0C756 38%, #DAA110 62%, #B58A0A 100%)",
-                color: "#0D1B2A",
-                fontFamily: "var(--gy-font-ui)",
-                fontSize: 11,
-                letterSpacing: "0.32em",
-                textTransform: "uppercase",
-                fontWeight: 700,
-                textDecoration: "none",
-                border: "1px solid rgba(218, 161, 16,0.6)",
-              }}
-            >
-              Read it in Cosmos Philly →
-            </a>
-          </p>
-        </article>
-      </section>
-
-      {/* Future entries, placeholder so layout is ready */}
-      <section
-        style={{
-          padding: "20px 24px 60px",
-          maxWidth: "880px",
-          margin: "0 auto",
-        }}
-      >
-        <p
-          style={{
-            fontFamily: "var(--gy-font-ui)",
-            fontSize: 10,
-            letterSpacing: "0.32em",
-            textTransform: "uppercase",
-            color: "rgba(248,245,240,0.5)",
-            fontWeight: 500,
-            textAlign: "center",
-            margin: 0,
-          }}
-        >
-          More press to follow
-        </p>
       </section>
 
       {/* Press / media inquiries CTA */}
