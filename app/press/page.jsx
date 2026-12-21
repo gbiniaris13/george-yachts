@@ -113,6 +113,26 @@ const NOTIA = {
     "George wrote this article for Notia.gr, the local news site of Athens\u2019 southern suburbs, the coast where many charter weeks begin. It sets out ten years of sea temperature and wind data, month by month: water at 26.6\u00b0C (80\u00b0F) in August and still 25.7\u00b0C (78\u00b0F) in September, and a Saronic Gulf far calmer than Mykonos.",
 };
 
+// 21 Dec 2026: George's guest article for the London Daily News, on what a
+// week costs, line by line. Written by him. The paper publishes guest posts
+// under its own "Partner Content" label, so the card carries the same label
+// and never presents the piece as coverage. No prices here: the article is
+// in pounds, this site is in euros.
+const LDN = {
+  url:
+    "https://www.londondaily.news/what-a-week-on-a-private-yacht-in-greece-really-costs/",
+  publisher: "London Daily News",
+  publisherUrl: "https://www.londondaily.news",
+  date: "21 December 2026",
+  isoDate: "2026-12-21",
+  title: "What a Week on a Private Yacht in Greece Really Costs",
+  pullQuote:
+    "Its real luxury is quieter: swimming before breakfast, unpacking once, and having three generations at the same table without anyone needing to drive.",
+  attribution: "George P. Biniaris, Founder & Managing Broker",
+  excerpt:
+    "George wrote this guest article for the London Daily News. It takes the price of a crewed week in Greece apart, line by line, for a family that has never chartered before: the charter fee, the running costs, Greek VAT and the crew\u2019s tip, when the money is due, and who holds it.",
+};
+
 // One list drives the publications row, the cards and their order. Every
 // card shows a clipping (masthead and headline as published), the text
 // wordmark, one short quote and a link out. Never the article itself.
@@ -201,6 +221,22 @@ const ENTRIES = [
     imageAlt:
       "The Notia.gr article page on ten years of sea temperatures off Athens\u2019 southern suburbs",
   },
+  {
+    id: "london-daily-news",
+    ariaLabel: "London Daily News guest article",
+    publisher: LDN.publisher,
+    host: "londondaily.news",
+    kicker: `Partner content · ${LDN.date}`,
+    title: LDN.title,
+    byGeorge: true,
+    pullQuote: LDN.pullQuote,
+    attribution: LDN.attribution,
+    excerpt: LDN.excerpt,
+    url: LDN.url,
+    cta: "Read it in London Daily News",
+    image: "/images/press/london-daily-news.jpg",
+    imageAlt: `The London Daily News article page: ${LDN.title}`,
+  },
 ];
 
 // Written about us, then written by George. The split keeps the page
@@ -209,7 +245,7 @@ const GROUPS = [
   { label: "Written about us", ids: ["forbes", "arxipelagos"] },
   {
     label: "Written by George",
-    ids: ["national-herald", "cosmos-philly", "notia"],
+    ids: ["national-herald", "cosmos-philly", "notia", "london-daily-news"],
   },
 ];
 
@@ -218,7 +254,7 @@ const GROUPS = [
 const PRESS_CSS = `
 .gyp-eyebrow{font-family:var(--gy-font-ui);font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:#DAA110;font-weight:600;text-align:center;max-width:none}
 .gyp-row-wrap{padding:0 24px 64px;max-width:1100px;margin:0 auto;text-align:center}
-.gyp-row{list-style:none;margin:0;padding:26px 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 52px;border-top:1px solid rgba(218,161,16,.25);border-bottom:1px solid rgba(218,161,16,.25)}
+.gyp-row{list-style:none;margin:0;padding:26px 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 38px;border-top:1px solid rgba(218,161,16,.25);border-bottom:1px solid rgba(218,161,16,.25)}
 .gyp-row li{margin:0;padding:0}
 .gyp-wordmark{font-family:'Times New Roman',Times,serif;font-weight:700;font-size:22px;letter-spacing:-.01em;color:rgba(248,245,240,.82);text-decoration:none;transition:color .3s ease}
 .gyp-wordmark:hover,.gyp-wordmark:focus-visible{color:#F0C756}
@@ -396,6 +432,27 @@ function CollectionPageSchema() {
               "@type": "NewsMediaOrganization",
               name: NOTIA.publisher,
               url: NOTIA.publisherUrl,
+            },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 6,
+          item: {
+            "@type": "Article",
+            headline: LDN.title,
+            url: LDN.url,
+            datePublished: LDN.isoDate,
+            author: {
+              "@type": "Person",
+              name: "George P. Biniaris",
+              jobTitle: "Founder & Managing Broker",
+              url: "https://georgeyachts.com/about/george-p-biniaris",
+            },
+            publisher: {
+              "@type": "NewsMediaOrganization",
+              name: LDN.publisher,
+              url: LDN.publisherUrl,
             },
           },
         },
