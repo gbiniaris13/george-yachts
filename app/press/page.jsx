@@ -90,6 +90,29 @@ const ARX = {
     "Arxipelagos, a Greek maritime news portal, reported the launch of Ask George, the weekly podcast where George answers the questions guests ask before a crewed charter week in Greece. New episodes come out every Thursday on Spotify, Apple Podcasts, Amazon Music and YouTube.",
 };
 
+// 21 Dec 2026: George's data article for Notia.gr, the local news site of
+// Athens' southern suburbs, in Greek. Written by him (the byline is on the
+// page), so it sits under "Written by George". As with Arxipelagos, the
+// headline and the quote are our translation and the original Greek title
+// sits under the headline and in the schema.
+const NOTIA = {
+  url:
+    "https://www.notia.gr/2026/12/%cf%80%cf%8c%cf%83%ce%bf-%ce%b6%ce%b5%cf%83%cf%84%ce%ae-%ce%b5%ce%af%ce%bd%ce%b1%ce%b9-%ce%b7-%ce%b8%ce%ac%ce%bb%ce%b1%cf%83%cf%83%ce%b1-%cf%83%cf%84%ce%b1-%ce%bd%cf%8c%cf%84%ce%b9%ce%b1-%cf%80%cf%81/",
+  publisher: "Notia.gr",
+  publisherUrl: "https://www.notia.gr",
+  date: "21 December 2026",
+  isoDate: "2026-12-21",
+  title:
+    "Πόσο ζεστή είναι η θάλασσα στα Νότια Προάστια: Δέκα χρόνια μετρήσεων, μήνα μήνα",
+  titleEnglish:
+    "How Warm Is the Sea off Athens\u2019 Southern Suburbs: Ten Years of Data, Month by Month",
+  pullQuote:
+    "People come from the other side of the world for these waters. For you, they are the neighborhood.",
+  attribution: "George P. Biniaris, translated from the Greek",
+  excerpt:
+    "George wrote this article for Notia.gr, the local news site of Athens\u2019 southern suburbs, the coast where many charter weeks begin. It sets out ten years of sea temperature and wind data, month by month: water at 26.6\u00b0C (80\u00b0F) in August and still 25.7\u00b0C (78\u00b0F) in September, and a Saronic Gulf far calmer than Mykonos.",
+};
+
 // One list drives the publications row, the cards and their order. Every
 // card shows a clipping (masthead and headline as published), the text
 // wordmark, one short quote and a link out. Never the article itself.
@@ -160,13 +183,34 @@ const ENTRIES = [
     image: "/images/press/cosmos-philly.jpg",
     imageAlt: `The Cosmos Philly article page: ${COSMOS.title}`,
   },
+  {
+    id: "notia",
+    ariaLabel: "Notia.gr guest article",
+    publisher: NOTIA.publisher,
+    host: "notia.gr",
+    kicker: `Guest article · ${NOTIA.date} · In Greek`,
+    title: NOTIA.titleEnglish,
+    titleOriginal: NOTIA.title,
+    byGeorge: true,
+    pullQuote: NOTIA.pullQuote,
+    attribution: NOTIA.attribution,
+    excerpt: NOTIA.excerpt,
+    url: NOTIA.url,
+    cta: "Read it on Notia.gr, in Greek",
+    image: "/images/press/notia.jpg",
+    imageAlt:
+      "The Notia.gr article page on ten years of sea temperatures off Athens\u2019 southern suburbs",
+  },
 ];
 
 // Written about us, then written by George. The split keeps the page
 // honest: an opinion piece is never shown as coverage.
 const GROUPS = [
   { label: "Written about us", ids: ["forbes", "arxipelagos"] },
-  { label: "Written by George", ids: ["national-herald", "cosmos-philly"] },
+  {
+    label: "Written by George",
+    ids: ["national-herald", "cosmos-philly", "notia"],
+  },
 ];
 
 // Plain CSS because the two-column card needs a media query, which inline
@@ -330,6 +374,28 @@ function CollectionPageSchema() {
               "@type": "Organization",
               name: "George Yachts",
               url: "https://georgeyachts.com",
+            },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 5,
+          item: {
+            "@type": "NewsArticle",
+            headline: NOTIA.title,
+            inLanguage: "el",
+            url: NOTIA.url,
+            datePublished: NOTIA.isoDate,
+            author: {
+              "@type": "Person",
+              name: "George P. Biniaris",
+              jobTitle: "Founder & Managing Broker",
+              url: "https://georgeyachts.com/about/george-p-biniaris",
+            },
+            publisher: {
+              "@type": "NewsMediaOrganization",
+              name: NOTIA.publisher,
+              url: NOTIA.publisherUrl,
             },
           },
         },
@@ -683,7 +749,7 @@ export default function PressPage() {
           AI-search engines extract answers in Q&A format. The visible
           copy + the matching FAQPage JSON-LD make this page the
           primary citation source for AI-generated answers about
-          "George Yachts in Forbes". Server-rendered. Sits after all four
+          "George Yachts in Forbes". Server-rendered. Sits after all the
           cards (20 Dec 2026) so it no longer splits the list in two. */}
       <section
         aria-label="About this feature - frequently asked questions"
