@@ -16,6 +16,10 @@ const URL = "https://georgeyachts.com/ask-george";
 const DESCRIPTION =
   "The podcast of George Yachts Brokerage House. George P. Biniaris answers the questions clients ask before a crewed yacht week in Greece, one subject every Thursday.";
 
+// The cover a shared link shows is the newest episode's own.
+const LATEST = listAskGeorgeEpisodes().find((e) => !e.sample);
+const COVER = LATEST?.poster || "/images/ask-george/ep01-what-if-it-goes-wrong.jpg";
+
 export const metadata = {
   title: "Ask George, the Greek Yacht Charter Podcast",
   description: DESCRIPTION,
@@ -26,7 +30,7 @@ export const metadata = {
     url: URL,
     type: "website",
     siteName: "George Yachts Brokerage House",
-    images: [{ url: "/images/ask-george/ep01-what-if-it-goes-wrong.jpg", width: 1280, height: 720, alt: "George P. Biniaris on the cover of Ask George" }],
+    images: [{ url: COVER, width: 1280, height: 720, alt: "George P. Biniaris on the cover of Ask George" }],
   },
   robots: { index: askGeorgeHubOn(), follow: true },
 };

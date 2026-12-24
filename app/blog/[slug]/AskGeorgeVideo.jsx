@@ -13,7 +13,7 @@ export default function AskGeorgeVideo({ episode }) {
   const mins = Math.round(episode.durationSeconds / 60);
 
   return (
-    <section aria-label="Watch the interview" style={{ margin: "0 0 56px" }}>
+    <section aria-label="Listen to the interview" style={{ margin: "0 0 56px" }}>
       <p
         style={{
           fontFamily: "var(--gy-font-ui)",
@@ -25,7 +25,7 @@ export default function AskGeorgeVideo({ episode }) {
           margin: "0 0 14px",
         }}
       >
-        Watch the interview
+        Listen to the interview
       </p>
       <div
         style={{
@@ -57,7 +57,7 @@ export default function AskGeorgeVideo({ episode }) {
           >
             <Image
               src={episode.poster}
-              alt="George P. Biniaris on the cover of Ask George, episode 1, What if it goes wrong?"
+              alt={`George P. Biniaris on the cover of Ask George, episode ${episode.number}, ${episode.cardTitle}`}
               fill
               sizes="(max-width: 768px) 100vw, 720px"
               style={{ objectFit: "cover" }}
@@ -66,7 +66,7 @@ export default function AskGeorgeVideo({ episode }) {
               aria-hidden="true"
               style={{
                 position: "absolute",
-                right: "4%",
+                left: "4%", // the right corner carries the episode line of the cover
                 bottom: "6%",
                 width: "clamp(36px, 9%, 62px)",
                 aspectRatio: "1",
