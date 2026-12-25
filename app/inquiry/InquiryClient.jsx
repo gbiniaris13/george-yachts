@@ -24,7 +24,7 @@
 // minimal inputs, full-width inputs on mobile. prefers-reduced-motion
 // gets an instant cross-fade; default is a 180ms slide-up.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { collectVisitorContext } from "@/lib/visitorContext";
 import FormVisitNote from "@/app/components/FormVisitNote";
 import PhoneField from "@/app/components/PhoneField";
@@ -59,6 +59,20 @@ const TOTAL = STEPS.length;
 
 // How the charter-history answer reads for George and in the Helm.
 const CHARTER_HISTORY = { first: "First yacht charter", before: "Has chartered before" };
+
+// 2026-12-25 (George): where the page stands when the question changes.
+// A phone, upright (the Home pill is top left up to 600px, globals.css) or
+// held sideways (a short screen). On a tablet and a computer nothing here
+// runs, and the page behaves as it always has.
+const PHONE = "(max-width: 600px), (max-height: 480px)";
+const onPhone = () => window.matchMedia(PHONE).matches;
+// One move, never animated: html carries scroll-behavior: smooth, and Lenis
+// keeps its own copy of the position (the same call as ScrollMemory.jsx).
+function jumpTo(y) {
+  const lenis = window.__gyLenis;
+  if (lenis && typeof lenis.scrollTo === "function") lenis.scrollTo(y, { immediate: true, force: true });
+  window.scrollTo({ top: y, behavior: "instant" });
+}
 
 export default function InquiryClient() {
   const [idx, setIdx] = useState(0);
@@ -183,10 +197,81 @@ export default function InquiryClient() {
   const step = STEPS[idx];
   const progress = ((idx + 1) / TOTAL) * 100;
 
-  // Auto-focus the input whenever we advance.
+  // 2026-12-25 (George): on a phone every question, and the thank-you, opens
+  // the way the page opens, with "QUESTION n / 13" and the whole question in
+  // sight, clear of the menu and of the Home pill. Before, a new question
+  // inherited the scroll of the one before it: after the budget list the
+  // visitor landed on the footer with no question in sight, and on an iPhone
+  // the page stayed pushed up after the keyboard (Safari moves the page for
+  // the keyboard and does not put it back), so the first line of the
+  // questions that followed sat under the Home pill.
+  // restRef: where the page stands for the question on screen. Before the
+  // paint, so the new question is never seen in the old place.
+  const restRef = useRef(0);
+  const keyboardUpRef = useRef(false);
+  const openedRef = useRef(false);
+  useLayoutEffect(() => {
+    if (!openedRef.current) {
+      // The page has just opened: where it stands is ScrollMemory's business.
+      openedRef.current = true;
+      return;
+    }
+    if (!onPhone()) return;
+    restRef.current = 0;
+    jumpTo(0);
+  }, [idx, done]);
+
+  // The phone's keyboard. While it is down, a touch or a focus notes where
+  // the page stands; when it goes down again, the page returns there.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    let timer;
+    const note = () => {
+      if (!keyboardUpRef.current) restRef.current = window.scrollY;
+    };
+    const onResize = () => {
+      const up = window.innerHeight - vv.height * vv.scale > 120;
+      if (up === keyboardUpRef.current) return;
+      keyboardUpRef.current = up;
+      clearTimeout(timer);
+      if (up) return;
+      timer = setTimeout(() => {
+        if (!onPhone() || Math.abs(window.scrollY - restRef.current) < 2) return;
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: restRef.current, behavior: calm ? "instant" : "smooth" });
+      }, 60);
+    };
+    window.addEventListener("touchstart", note, { passive: true });
+    window.addEventListener("focusin", note);
+    vv.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("touchstart", note);
+      window.removeEventListener("focusin", note);
+      vv.removeEventListener("resize", onResize);
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Auto-focus the input whenever we advance. On a phone the page has just
+  // been placed for the question, and the focus must not move it.
   useEffect(() => {
     if (!step) return;
-    const t = setTimeout(() => inputRef.current?.focus?.(), 120);
+    const t = setTimeout(() => {
+      const el = inputRef.current;
+      if (!onPhone()) {
+        el?.focus?.();
+        return;
+      }
+      el?.focus?.({ preventScroll: true });
+      // Enter on the name goes straight to the email with the keyboard
+      // still up. On a small phone the field would then sit behind it:
+      // move the page just enough to keep the field in sight.
+      const vv = window.visualViewport;
+      if (!el || !vv || !keyboardUpRef.current) return;
+      const over = el.getBoundingClientRect().bottom + 16 - (vv.pageTop - window.scrollY + vv.height);
+      if (over > 0) window.scrollBy({ top: over, behavior: "instant" });
+    }, 120);
     return () => clearTimeout(t);
   }, [idx, step]);
 
@@ -325,7 +410,7 @@ export default function InquiryClient() {
     const coverUrl = `/api/cover?${coverParams}`;
 
     return (
-      <div style={wrap}>
+      <div style={wrap} className="gy-brief-wrap">
         <div style={{ ...card, textAlign: "center" }}>
           <p style={eyebrow}>Inquiry received</p>
           <h1 style={{ ...question, marginBottom: 18 }}>Thank you.</h1>
@@ -387,6 +472,13 @@ export default function InquiryClient() {
               0%   { opacity: 0; transform: translateY(16px) scale(0.97); }
               100% { opacity: 1; transform: translateY(0)    scale(1);    }
             }
+
+            /* 2026-12-25: a phone held sideways. The screen is short and the Home
+               pill sits bottom left, over the first letters of the question. The
+               card keeps clear of it, and of the round buttons on the right. */
+            @media (min-width: 601px) and (max-height: 480px) {
+              .gy-brief-wrap { padding-left: 132px !important; padding-right: 132px !important; }
+            }
           `}</style>
         </div>
       </div>
@@ -394,7 +486,7 @@ export default function InquiryClient() {
   }
 
   return (
-    <div style={wrap}>
+    <div style={wrap} className="gy-brief-wrap">
       {/* Progress */}
       <div style={progressTrack}>
         <div style={{ ...progressFill, width: `${progress}%` }} />
@@ -653,6 +745,13 @@ export default function InquiryClient() {
           margin: 0;
         }
         input[type="number"] { -moz-appearance: textfield; }
+
+        /* 2026-12-25: a phone held sideways. The screen is short and the Home
+           pill sits bottom left, over the first letters of the question. The
+           card keeps clear of it, and of the round buttons on the right. */
+        @media (min-width: 601px) and (max-height: 480px) {
+          .gy-brief-wrap { padding-left: 132px !important; padding-right: 132px !important; }
+        }
       `}</style>
     </div>
   );
