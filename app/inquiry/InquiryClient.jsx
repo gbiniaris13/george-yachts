@@ -27,31 +27,17 @@
 import { useEffect, useRef, useState } from "react";
 import { collectVisitorContext } from "@/lib/visitorContext";
 import FormVisitNote from "@/app/components/FormVisitNote";
-import { YACHT_IN_MIND, cleanYachtInMind } from "@/lib/yachtInMind";
+import PhoneField from "@/app/components/PhoneField";
+import { cleanYachtInMind } from "@/lib/yachtInMind";
+import { BUDGET_BANDS, BRIEF_STEPS as STEPS, DEFAULT_REQUIRED_MESSAGE } from "@/lib/briefQuestions";
 import { REQUIRED_NOTE, REQUIRED_MESSAGES, SEND_FAILED_MESSAGE, isValidEmail, isValidName, isValidPhone } from "@/lib/requiredContact";
 
 const GOLD = "#DAA110";
 
 /* ─── Question set ─────────────────────────────────────────────── */
-// Phase 24 (luxury rebuild, 2026-05-05) — Boss spec: SIX brief fields
-// only, plus contact. The earlier 13-step funnel had grown over time
-// to capture every conversion micro-signal; for the Forbes-launch
-// audience that's overkill — UHNW guests brief in six lines, not
-// thirteen. Removed: fleet (broker asks), yacht_of_interest (broker
-// asks if visitor came from a yacht page), duration (broker infers
-// from "when"). Kept the six Boss-confirmed fields:
-//   1. When · 2. Who · 3. Where · 4. What excites · 5. Budget · 6. Special
-const BUDGET_BANDS = [
-  { key: "20-30", lo: 20, hi: 30, label: "€20,000 - €30,000" },
-  { key: "30-40", lo: 30, hi: 40, label: "€30,000 - €40,000" },
-  { key: "40-50", lo: 40, hi: 50, label: "€40,000 - €50,000" },
-  { key: "50-60", lo: 50, hi: 60, label: "€50,000 - €60,000" },
-  { key: "60-70", lo: 60, hi: 70, label: "€60,000 - €70,000" },
-  { key: "70-80", lo: 70, hi: 80, label: "€70,000 - €80,000" },
-  { key: "80-90", lo: 80, hi: 90, label: "€80,000 - €90,000" },
-  { key: "90-100", lo: 90, hi: 100, label: "€90,000 - €100,000" },
-  { key: "100+", lo: 100, hi: null, label: "€100,000+" },
-];
+// 2026-12-21: the questions themselves moved to lib/briefQuestions.js, so the
+// client app can read the same list (/api/brief-questions). Nothing else
+// moved: the checks, the send and the rescue net are below, as they were.
 const eur = (k) => `€${k},000`;
 // The tapped steps as one readable line: touching steps merge into one
 // range, separate ones are listed apart.
@@ -69,147 +55,6 @@ function budgetRange(keys) {
     .join(" or ");
 }
 
-const STEPS = [
-  {
-    key: "when",
-    label: "Roughly when would you like to sail?",
-    type: "choice",
-    options: [
-      { value: "may", label: "May" },
-      { value: "june", label: "June" },
-      { value: "july", label: "July" },
-      { value: "august", label: "August" },
-      { value: "september", label: "September" },
-      { value: "october", label: "October" },
-      { value: "flexible", label: "I'm flexible / other month" },
-    ],
-  },
-  {
-    key: "guests",
-    label: "How many guests on board?",
-    type: "number",
-    min: 2,
-    max: 30,
-    placeholder: "e.g. 6",
-  },
-  {
-    key: "region",
-    label: "Which waters call you?",
-    type: "choice",
-    options: [
-      { value: "cyclades", label: "Cyclades - Mykonos, Santorini, Paros" },
-      { value: "ionian", label: "Ionian - Corfu, Lefkada, Kefalonia" },
-      { value: "saronic", label: "Saronic Gulf - Hydra, Spetses" },
-      { value: "mix", label: "A mix / I'd like a recommendation" },
-    ],
-  },
-  {
-    key: "style",
-    label: "Describe this charter in three words.",
-    type: "text",
-    placeholder: "e.g. quiet, scenic, unhurried",
-  },
-  // 2026-11-30 (George): the budget is required, in steps of EUR 10,000,
-  // and the guest may tap more than one step to show a range (80, 90 and
-  // 100 reads as EUR 70,000 to 100,000). Requests that arrived with a
-  // budget booked about four times as often as those without.
-  {
-    key: "budget",
-    label: "What's your weekly budget, all in?",
-    type: "multi",
-    required: true,
-    // George 30/11: say what all in means, beautifully, for someone who
-    // has never chartered: MYBA, VAT, the APA and what it covers.
-    note: [
-      "All in means the whole week in one figure: the charter fee for the yacht and her crew, VAT, and the APA.",
-      "The APA, the Advance Provisioning Allowance, covers your food and drinks, fuel, and marina and port fees. The captain spends it at cost, with receipts, and whatever is left comes back to you. It works much like all-inclusive.",
-      "Every charter is written on a MYBA contract, the standard of the yachting world. The crew gratuity sits outside, at your discretion.",
-      "Tap one or more ranges.",
-    ],
-    requiredMessage: "Tap at least one range, so I can bring you the right yachts.",
-    options: BUDGET_BANDS.map((b) => ({ value: b.key, label: b.label })),
-  },
-  {
-    key: "occasion",
-    label: "Is there a special occasion?",
-    type: "choice",
-    options: [
-      { value: "none",        label: "Just a wonderful week" },
-      { value: "anniversary", label: "Anniversary" },
-      { value: "birthday",    label: "Birthday" },
-      { value: "honeymoon",   label: "Honeymoon" },
-      { value: "family",      label: "Family reunion" },
-      { value: "corporate",   label: "Corporate / private group" },
-      { value: "other",       label: "Other - we'll tell George" },
-    ],
-  },
-  {
-    key: "name",
-    label: "What's your name?",
-    type: "text",
-    placeholder: "First and last name",
-    required: true,
-  },
-  {
-    key: "email",
-    label: "Where should George write back?",
-    type: "email",
-    placeholder: "you@example.com",
-    required: true,
-  },
-  {
-    key: "phone",
-    label: "And a phone number we can reach you on?",
-    type: "tel",
-    placeholder: "+30 ...",
-    required: true,
-  },
-  // 2026-11-19 (Instagram research): the house could not say which
-  // channel a brief came from unless the visitor happened to mention it.
-  // One tap, not required ("Continue" passes it), Instagram first.
-  {
-    key: "found",
-    label: "Where did you first come across George Yachts?",
-    type: "choice",
-    options: [
-      { value: "Instagram", label: "Instagram" },
-      { value: "Google", label: "Google" },
-      { value: "An AI assistant", label: "ChatGPT or another AI assistant" },
-      { value: "A friend or a travel advisor", label: "A friend or a travel advisor" },
-      { value: "The press", label: "The press" },
-      { value: "Somewhere else", label: "Somewhere else" },
-    ],
-  },
-  // 2026-12-01 (George): first charter, or chartered before. Optional:
-  // the visitor can tap Skip, and nothing on the server asks for it.
-  {
-    key: "charter_history",
-    label: "Have you chartered a yacht before?",
-    type: "choice",
-    skippable: true,
-    options: [
-      { value: "first", label: "This will be our first charter" },
-      { value: "before", label: "Yes, we have chartered before" },
-    ],
-  },
-  // 2026-12-03 (George): the yacht they already have in mind, in their own
-  // words. Optional, never pre-filled.
-  {
-    key: "yacht_in_mind",
-    label: YACHT_IN_MIND.label,
-    note: YACHT_IN_MIND.helper,
-    type: "text",
-    maxLength: YACHT_IN_MIND.max,
-    placeholder: YACHT_IN_MIND.placeholder,
-  },
-  {
-    key: "notes",
-    label: "Anything else we should know?",
-    type: "textarea",
-    placeholder: "Optional - birthdays, dietary needs, destinations already shortlisted…",
-  },
-];
-
 const TOTAL = STEPS.length;
 
 // How the charter-history answer reads for George and in the Helm.
@@ -222,6 +67,11 @@ export default function InquiryClient() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const inputRef = useRef(null);
+  // 2026-12-25: the country picked beside the phone. It is not sent on its
+  // own (the code is already inside answers.phone); it is only remembered so
+  // that Back shows the same country again, e.g. Canada and not the United
+  // States, which share +1.
+  const [phoneCountry, setPhoneCountry] = useState(undefined);
 
   // 2026-11-30 (George): the question flow's rescue net, narrowed on 2026-12-03:
   // what was not sent is not collected. If the visitor pressed Send and it broke
@@ -348,7 +198,7 @@ export default function InquiryClient() {
   const advance = () => {
     const v = answers[step.key];
     if (step.required && (!v || !String(v).trim())) {
-      setError(step.requiredMessage || "This one is required to send the inquiry.");
+      setError(step.requiredMessage || DEFAULT_REQUIRED_MESSAGE);
       return;
     }
     // 2026-11-02: the same rule as every other request form (lib/requiredContact).
@@ -699,7 +549,23 @@ export default function InquiryClient() {
             </div>
           )}
 
-          {(step.type === "text" || step.type === "email" || step.type === "tel") && (
+          {/* 2026-12-25 (George): the phone has a country picker beside it.
+              answers.phone still holds one line, "+1 212 555 0142". */}
+          {step.type === "tel" && (
+            <PhoneField
+              inputRef={inputRef}
+              variant="dark"
+              ariaLabel={step.label}
+              placeholder={step.placeholder}
+              value={answers[step.key] || ""}
+              onChange={setValue}
+              country={phoneCountry}
+              onCountryChange={setPhoneCountry}
+              onKeyDown={onKeyDown}
+            />
+          )}
+
+          {(step.type === "text" || step.type === "email") && (
             <input
               ref={inputRef}
               type={step.type}

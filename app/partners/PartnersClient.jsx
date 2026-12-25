@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { FLEET_COUNT } from "@/lib/fleetCount";
 import { REQUIRED_NOTE, REQUIRED_MESSAGES, SEND_FAILED_MESSAGE, firstContactError, isValidPhone } from "@/lib/requiredContact";
 import Link from "next/link";
+import PhoneField from "@/app/components/PhoneField";
 
 const GATE_KEY = "gy_partners_unlocked";
 
@@ -298,7 +299,7 @@ export default function PartnersClient() {
                   required
                   value={gate.phone}
                   onChange={(v) => setGate((g) => ({ ...g, phone: v }))}
-                  placeholder="+30 ..."
+                  placeholder="+1 ..."
                 />
               </div>
               <div className="mt-3">
@@ -690,24 +691,15 @@ export default function PartnersClient() {
                   backgroundColor: "#F8F5F0",
                 }}
               />
-              <input
-                type="tel"
+              {/* 2026-12-25 (George): country picker beside the phone. One value
+                  still goes to /api/partner-request, e.g. "+1 212 555 0142". */}
+              <PhoneField
+                variant="light"
                 required
-                aria-required="true"
-                autoComplete="tel"
-                inputMode="tel"
-                aria-label="Phone or WhatsApp (required)"
-                value={partnerPhone}
-                onChange={(e) => { setPartnerPhone(e.target.value); setRequestError(""); }}
+                ariaLabel="Phone or WhatsApp (required)"
                 placeholder="Phone / WhatsApp *"
-                className="px-5 py-3.5 text-sm border focus:outline-none focus:border-[#DAA110] transition-colors"
-                style={{
-                  fontFamily: "var(--gy-font-ui)",
-                  borderColor: "rgba(13, 27, 42, 0.15)",
-                  borderRadius: "2px",
-                  color: "#0D1B2A",
-                  backgroundColor: "#F8F5F0",
-                }}
+                value={partnerPhone}
+                onChange={(v) => { setPartnerPhone(v); setRequestError(""); }}
               />
               <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: 12, color: "#0D1B2A", opacity: 0.6, margin: 0, lineHeight: 1.5 }}>
                 {REQUIRED_NOTE}

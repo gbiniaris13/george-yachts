@@ -250,10 +250,14 @@ export async function POST(request) {
 function getRevalidationPaths(type, slug) {
   const paths = ["/"];  // Always revalidate homepage
 
+  // 2026-12-21: the client app reads two lists straight from the site, the
+  // articles from /feed.xml and the fleet from /api/fleet. Both keep their
+  // answer for an hour, so a new article or a changed yacht reached the app
+  // up to an hour late. They are refreshed here with the pages they mirror.
   if (type === "post") {
-    paths.push(`/blog/${slug}`, "/blog", "/llms.txt");
+    paths.push(`/blog/${slug}`, "/blog", "/llms.txt", "/feed.xml");
   } else if (type === "yacht") {
-    paths.push(`/yachts/${slug}`, "/private-fleet", "/explorer-fleet");
+    paths.push(`/yachts/${slug}`, "/private-fleet", "/explorer-fleet", "/api/fleet");
   } else if (type === "itinerary") {
     paths.push(`/yacht-itineraries-greece/${slug}`, "/yacht-itineraries-greece");
   } else if (type === "teamMember") {

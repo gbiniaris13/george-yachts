@@ -2144,6 +2144,136 @@ select:not([data-no-gy-focus]):focus {
   transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
+/* ── Phone field with a country picker (app/components/PhoneField.jsx) ──
+   2026-12-25 (George). One bordered box: the country code on the left, the
+   number on the right. The code is a real <select>, invisible, stretched
+   over the "+1" the visitor sees, so the list that opens is the browser's
+   own (the system picker on a phone) and nothing of ours can overlap the
+   page or be cut off. Two looks: dark for /inquiry, light for /partners.
+   Each matches the text fields beside it, focus ring included. */
+.gy-phone {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--gy-phone-line);
+  border-radius: var(--gy-phone-radius, 0);
+  background: var(--gy-phone-bg);
+  color: var(--gy-phone-ink);
+  font-size: var(--gy-phone-size);
+  line-height: var(--gy-phone-leading, inherit);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.gy-phone:focus-within {
+  border-color: #DAA110;
+  box-shadow: 0 0 0 3px rgba(218, 161, 16, 0.18);
+}
+.gy-phone--dark {
+  --gy-phone-line: rgba(218, 161, 16, 0.25);
+  --gy-phone-bg: #0D1B2A;
+  --gy-phone-ink: #F8F5F0;
+  --gy-phone-mark: #DAA110;
+  --gy-phone-size: 16px;
+  --gy-phone-pad-y: 14px;
+  --gy-phone-pad-x: 16px;
+}
+.gy-phone--light {
+  --gy-phone-line: rgba(13, 27, 42, 0.15);
+  --gy-phone-bg: #F8F5F0;
+  --gy-phone-ink: #0D1B2A;
+  --gy-phone-mark: rgba(13, 27, 42, 0.55);
+  --gy-phone-size: 0.875rem;
+  --gy-phone-leading: calc(1.25 / 0.875);
+  --gy-phone-pad-y: 0.875rem;
+  --gy-phone-pad-x: 1.25rem;
+  --gy-phone-radius: 2px;
+}
+/* On a phone every other field on the site is set at 16px (the rule near
+   the top of this file, so iOS Safari does not zoom the page on focus).
+   That rule is for screens up to 480px. The light field follows it, and so
+   stays the same height as its neighbours. */
+@media (max-width: 480px) {
+  .gy-phone--light { --gy-phone-size: max(16px, 1rem); }
+}
+.gy-phone__code {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 4.9em;
+  padding: 0 12px 0 var(--gy-phone-pad-x);
+  border-right: 1px solid var(--gy-phone-line);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+.gy-phone__chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--gy-phone-mark);
+}
+/* 16px keeps iOS Safari from zooming the page when the list opens; the
+   colours are for the list itself, which some browsers draw from them. */
+.gy-phone__select {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--gy-phone-ink);
+  background-color: var(--gy-phone-bg);
+}
+.gy-phone--dark .gy-phone__select { color-scheme: dark; }
+.gy-phone__select option,
+.gy-phone__select optgroup {
+  color: var(--gy-phone-ink);
+  background-color: var(--gy-phone-bg);
+}
+.gy-phone__select:focus,
+.gy-phone__select:focus-visible { outline: none; }
+/* Keyboard focus on the picker: a fine gold frame inside its half. */
+.gy-phone__ring {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #DAA110;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.gy-phone__select:focus-visible ~ .gy-phone__ring { opacity: 1; }
+.gy-phone__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: var(--gy-phone-pad-y) var(--gy-phone-pad-x);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0.01em;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.gy-phone__input:focus,
+.gy-phone__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gy-phone, .gy-phone__ring { transition: none; }
+}
+
 /* Links inside long-form copy — gold underline draws left-to-right.
    Scoped to .prose, blog body, and links with .gy-fancy-link. */
 .prose a,
@@ -3648,6 +3778,30 @@ body.gy-nav-open .gy-backnav {
 }
 @media (prefers-reduced-motion: reduce) {
   .gy-backnav { transition: none; transform: none !important; }
+}
+
+/* Journal article on a phone: the top of the page, in order.
+   2026-12-21: the breadcrumb line ("Home > The Journal > title") used to
+   start at the top of the page, where the fixed Back pill (left) and the
+   menu button (right) sit, so its first lines ran underneath them.
+   2026-12-25 (George: "make it look right, not just visible"): it now
+   starts 14px below the pill, and the space it took is given back from the
+   two gaps under it, so the headline stays close to where it was instead
+   of being pushed down a whole band: pill, breadcrumb, gold rule, date
+   line, headline, each a clear step from the last.
+   Position only. No word, link or schema changes, and nothing changes
+   above 600px, where the pill sits at the bottom of the screen. */
+@media (max-width: 600px) {
+  .gy-breadcrumbs--below-back { padding-top: 86px; padding-bottom: 10px; }
+  .gy-article-hero { padding-top: 8px; }
+  .gy-article-hero__rule { margin-bottom: 40px; }
+}
+/* Between 601px and 767px (a phone on its side, a small tablet) the Back
+   pill is at the bottom of the screen, but the menu button is still at the
+   top right and the first breadcrumb line could reach under it. The line
+   keeps clear of it. From 768px the page margins are wide enough already. */
+@media (min-width: 601px) and (max-width: 767px) {
+  .gy-breadcrumbs--below-back { padding-right: 84px; }
 }
 
 /* Phase 27i.13 (2026-05-07) — Aegean wave SVG divider.

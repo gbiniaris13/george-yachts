@@ -441,14 +441,14 @@ const ArticlePage = async ({ params }) => {
       }) }} />
 
       {/* Visual breadcrumbs */}
-      <Breadcrumbs items={[
+      <Breadcrumbs className="gy-breadcrumbs--below-back" items={[
         { name: "Home", url: "/" },
         { name: "The Journal", url: "/blog" },
         { name: post.title },
       ]} />
 
       {/* PURE TYPOGRAPHIC HERO */}
-      <section className="relative w-full min-h-[60vh] md:min-h-[68vh] flex flex-col px-8 md:px-20 pt-16 pb-16 md:pb-24 overflow-hidden">
+      <section className="gy-article-hero relative w-full min-h-[60vh] md:min-h-[68vh] flex flex-col px-8 md:px-20 pt-16 pb-16 md:pb-24 overflow-hidden">
         {/* Subtle grain overlay */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.03]"
@@ -459,7 +459,7 @@ const ArticlePage = async ({ params }) => {
         />
 
         {/* Gold top rule */}
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-[#DAA110]/30 to-transparent mb-16" />
+        <div className="gy-article-hero__rule w-full h-px bg-gradient-to-r from-transparent via-[#DAA110]/30 to-transparent mb-16" />
 
         {/* Top bar */}
         <div className="flex items-center justify-between w-full">
