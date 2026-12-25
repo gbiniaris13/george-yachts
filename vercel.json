@@ -85,10 +85,6 @@
       "schedule": "0 5 * * *"
     },
     {
-      "path": "/api/cron/outreach-silent-check",
-      "schedule": "0 14 * * *"
-    },
-    {
       "path": "/api/cron/rank-one-alert",
       "schedule": "20 6 * * *"
     }
