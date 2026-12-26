@@ -359,7 +359,8 @@ const PrivacyPolicy = () => {
             We receive your answers with your name, email and phone, so that
             George can reply to you personally. Once you have given your email,
             what you have written reaches George even if you stop before the
-            end.
+            end. Your email is also added to our newsletter list. Every issue
+            has an unsubscribe link.
           </p>
           <p className="mt-4">
             <strong className="text-white">What the app receives from a client.</strong>{" "}
@@ -413,7 +414,12 @@ const PrivacyPolicy = () => {
         <div className="mt-32 pt-16 text-center" style={{ borderTop: "1px solid rgba(218, 161, 16,0.1)" }}>
           <div className="w-8 h-px mx-auto mb-8" style={{ background: "linear-gradient(90deg, transparent, #DAA110, transparent)" }} />
           <p style={{ fontFamily: "var(--gy-font-ui)", fontSize: "10px", letterSpacing: "0.3em", color: "rgba(248, 245, 240,0.2)", textTransform: "uppercase" }}>
-            Last Updated: December 2026
+            {/* 2026-12-26 (George): section 11 promises that a material change
+                is pointed out. Two lines, because in spaced capitals one run
+                of text breaks mid-phrase on a computer, on a tablet and on the
+                narrowest phone. */}
+            <span className="block">Last Updated: December 2026.</span>{" "}
+            <span className="block mt-2">Section 12, on the George Yachts app, was added on 26 December 2026.</span>
           </p>
         </div>
       </div>
