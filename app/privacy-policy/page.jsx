@@ -372,6 +372,18 @@ const PrivacyPolicy = () => {
             charter.
           </p>
           <p className="mt-4">
+            <strong className="text-white">The Cabin.</strong>{" "}
+            Before you sail, the app asks about your week: your arrival, your
+            group, and what you like to eat and drink. For each person aboard it
+            asks for the details the port authorities require: date of birth,
+            nationality, passport or ID number, and a mobile number. You may
+            also tell us about allergies, diet or health needs. That part is
+            optional. Your answers are for George and for the captain and crew
+            of your yacht, who prepare your week. Private notes on health are
+            passed to the crew only if you agree in the app. Each guest fills in
+            their own details, and the main charterer does not see them.
+          </p>
+          <p className="mt-4">
             <strong className="text-white">Signing in, and the lock.</strong>{" "}
             The app opens with a code we send to your email. If you lock it with
             Face ID, Touch ID or your passcode, the check is made by your device.
