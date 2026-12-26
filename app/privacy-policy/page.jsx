@@ -221,6 +221,7 @@ const PrivacyPolicy = () => {
           <ul className="list-disc pl-5 space-y-2 mt-4" style={{ color: "rgba(248, 245, 240,0.5)" }}>
             <li><strong className="text-white">Vercel</strong> - website hosting</li>
             <li><strong className="text-white">Supabase</strong> - database and file storage</li>
+            <li><strong className="text-white">Backblaze</strong> - a second copy of the documents kept in the George Yachts app</li>
             <li><strong className="text-white">Upstash</strong> - short-term storage and counters</li>
             <li><strong className="text-white">Sanity</strong> - content management</li>
             <li><strong className="text-white">Google Workspace</strong> - email</li>
@@ -339,6 +340,73 @@ const PrivacyPolicy = () => {
           <p>
             We may update this Policy. The "Last updated" date below will change
             and material changes will be highlighted on the Site.
+          </p>
+        </Section>
+
+        {/* 2026-12-26 (George): the George Yachts app. The words follow the
+            app's own "Privacy, in plain words" screen and its "Delete your
+            account?" prompt, so the two never say different things. */}
+        <Section number={12} title="The George Yachts app">
+          <p>
+            The George Yachts app is for iPhone and iPad. Anyone can send us a
+            charter brief from it. Everything else in it opens only with a
+            personal invitation from us, for our charter clients and the guests
+            they invite. This Policy applies to the app as it does to the Site.
+            This section adds what is particular to the app.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">When you brief George from the app.</strong>{" "}
+            We receive your answers with your name, email and phone, so that
+            George can reply to you personally. Once you have given your email,
+            what you have written reaches George even if you stop before the
+            end.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">What the app receives from a client.</strong>{" "}
+            Your passport, your proof of address, your signature and initials on
+            the charter agreement, the questions and notes you send to George,
+            and the name and email of each guest you invite. With your signature
+            we keep a record of when you signed, and from which device and
+            network address. All of it is used only to prepare and complete your
+            charter.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">Signing in, and the lock.</strong>{" "}
+            The app opens with a code we send to your email. If you lock it with
+            Face ID, Touch ID or your passcode, the check is made by your device.
+            We receive no biometric data. To stop codes being guessed, we keep a
+            record of sign-in attempts and of the network address they came
+            from.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">Notifications.</strong>{" "}
+            If you allow them, we keep a token for your device, so that we can
+            tell you when something is ready for you. You can turn them off in
+            your device settings at any time.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">Who receives your documents.</strong>{" "}
+            George, and the owner of your yacht or the owner's agent, as the
+            charter agreement requires. Nothing is sold, and nothing is used for
+            advertising. The app carries no advertising and no tracking tools.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">Where they are kept.</strong>{" "}
+            In the European Union: with Supabase in Frankfurt, and a second copy
+            with Backblaze in its EU region.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">How long.</strong>{" "}
+            For as long as you charter with us, and after that for as long as we
+            are required to keep them.
+          </p>
+          <p className="mt-4">
+            <strong className="text-white">Deleting your account.</strong>{" "}
+            In the app: Settings, then "Delete my account". This closes your
+            access and removes everything from the app: your documents, your
+            agreement and your messages. We keep your charter records for as
+            long as we are required to. Your rights in section 6 apply to the
+            app as well.
           </p>
         </Section>
 
