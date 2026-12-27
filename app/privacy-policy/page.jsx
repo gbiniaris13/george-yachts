@@ -392,11 +392,11 @@ const PrivacyPolicy = () => {
           </p>
           <p className="mt-4">
             <strong className="text-white">Signing in, and the lock.</strong>{" "}
-            The app opens with a code we send to your email. If you lock it with
-            Face ID, Touch ID or your passcode, the check is made by your device.
-            We receive no biometric data. To stop codes being guessed, we keep a
-            record of sign-in attempts and of the network address they came
-            from.
+            The private side of the app opens with a code we send to your email.
+            If you lock it with your face, your fingerprint or your device's
+            passcode, the check is made by your device. We receive no biometric
+            data. To stop codes being guessed, we keep a record of sign-in
+            attempts and of the network address they came from.
           </p>
           <p className="mt-4">
             <strong className="text-white">Notifications.</strong>{" "}
