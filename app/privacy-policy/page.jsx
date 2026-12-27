@@ -348,11 +348,13 @@ const PrivacyPolicy = () => {
             account?" prompt, so the two never say different things. */}
         <Section number={12} title="The George Yachts app">
           <p>
-            The George Yachts app is for iPhone and iPad. Anyone can send us a
-            charter brief from it. Everything else in it opens only with a
-            personal invitation from us, for our charter clients and the guests
-            they invite. This Policy applies to the app as it does to the Site.
-            This section adds what is particular to the app.
+            The George Yachts app is for phones and tablets. Anyone can use it to
+            see the fleet, listen to the podcast, read the Journal, ask George a
+            question or send us a charter brief. The private side of the app
+            opens only with a personal invitation from us, for our charter
+            clients and the guests they invite. This Policy applies to the app
+            as it does to the Site. This section adds what is particular to the
+            app.
           </p>
           <p className="mt-4">
             <strong className="text-white">When you brief George from the app.</strong>{" "}
