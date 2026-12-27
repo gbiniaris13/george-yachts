@@ -363,6 +363,11 @@ const PrivacyPolicy = () => {
             has an unsubscribe link.
           </p>
           <p className="mt-4">
+            <strong className="text-white">When you send George a question for the podcast.</strong>{" "}
+            We receive the question and, if you give it, your email. George may
+            answer it in an episode, without your name.
+          </p>
+          <p className="mt-4">
             <strong className="text-white">What the app receives from a client.</strong>{" "}
             Your passport, your proof of address, your signature and initials on
             the charter agreement, the questions and notes you send to George,
