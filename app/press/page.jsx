@@ -239,6 +239,58 @@ const ENTRIES = [
   },
 ];
 
+// 29 Dec 2026: the public pages outside this site that carry the house: the
+// podcast's own homes, the open data record, the trade listings and George's
+// author pages. Quiet links, one line each. Every page here was opened and
+// checked before it was added; a new listing is one more row.
+const ELSEWHERE = [
+  {
+    heading: "Ask George, the podcast",
+    links: [
+      {
+        label: "Apple Podcasts",
+        url: "https://podcasts.apple.com/us/podcast/ask-george/id6848794488",
+      },
+      { label: "The show's own page", url: "https://ask-george.transistor.fm/" },
+      {
+        label: "Podcast Republic",
+        url: "https://podcastrepublic.net/podcast/6848794488",
+      },
+    ],
+  },
+  {
+    heading: "Data and writing",
+    links: [
+      {
+        label: "Greek Charter Index, open data on Zenodo",
+        url: "https://zenodo.org/records/25447333",
+      },
+      {
+        label: "George P. Biniaris on Vocal",
+        url: "https://vocal.media/authors/george-p-biniaris",
+      },
+    ],
+  },
+  {
+    heading: "Listings",
+    links: [
+      {
+        label: "SuperYacht Times",
+        url: "https://www.superyachttimes.com/companies/george-yachts-brokerage-house",
+      },
+      {
+        label: "EMMYS yacht show, attending brokers",
+        url: "https://www.emmys.gr/attendees/brokers",
+      },
+      { label: "Tourist.com", url: "https://tourist.com/georgeyachts" },
+      {
+        label: "iTravelNet, sailing in Greece",
+        url: "https://www.itravelnet.com/travel-directory/sailing/greece-sailing/",
+      },
+    ],
+  },
+];
+
 // Written about us, then written by George. The split keeps the page
 // honest: an opinion piece is never shown as coverage.
 const GROUPS = [
@@ -891,6 +943,81 @@ export default function PressPage() {
             </p>
           </div>
         ))}
+      </section>
+
+      {/* Elsewhere: the house's own pages on other sites (29 Dec 2026). */}
+      <section
+        aria-labelledby="press-elsewhere"
+        style={{
+          padding: "60px 24px 70px",
+          maxWidth: "1100px",
+          margin: "0 auto",
+          borderTop: "1px solid rgba(248, 245, 240,0.05)",
+        }}
+      >
+        <h2
+          id="press-elsewhere"
+          style={{
+            fontFamily: "var(--gy-font-editorial)",
+            fontSize: "clamp(26px, 3vw, 36px)",
+            fontWeight: 300,
+            color: "#F8F5F0",
+            margin: "0 0 40px",
+            textAlign: "center",
+          }}
+        >
+          Where else to find us
+        </h2>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: "36px 48px",
+          }}
+        >
+          {ELSEWHERE.map((group) => (
+            <div key={group.heading}>
+              <h3
+                style={{
+                  fontFamily: "var(--gy-font-ui)",
+                  fontSize: 11,
+                  letterSpacing: "0.24em",
+                  textTransform: "uppercase",
+                  color: "#DAA110",
+                  fontWeight: 600,
+                  margin: "0 0 12px",
+                }}
+              >
+                {group.heading}
+              </h3>
+              <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                {group.links.map((l) => (
+                  <li key={l.url}>
+                    <a
+                      href={l.url}
+                      target="_blank"
+                      rel="noopener"
+                      style={{
+                        display: "inline-block",
+                        padding: "10px 0",
+                        fontFamily: "var(--gy-font-ui)",
+                        fontSize: 16,
+                        lineHeight: 1.5,
+                        fontWeight: 300,
+                        color: "rgba(248,245,240,0.85)",
+                        textDecoration: "underline",
+                        textDecorationColor: "rgba(218,161,16,0.45)",
+                        textUnderlineOffset: 5,
+                      }}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Press / media inquiries CTA */}
