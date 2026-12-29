@@ -126,7 +126,7 @@ export default function HomeJournalTeaser({ posts = [] }) {
                     style={{
                       position: "relative",
                       width: "100%",
-                      aspectRatio: "16 / 10",
+                      aspectRatio: "16 / 9",
                       background: "#0D1B2A",
                       overflow: "hidden",
                     }}

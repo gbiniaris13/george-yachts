@@ -49,13 +49,13 @@ export default function RelatedArticles({ posts }) {
               className="group block border border-white/[0.06] rounded overflow-hidden hover:border-[#DAA110]/20 transition-colors duration-500"
             >
               {/* Image */}
-              <div className="relative aspect-[4/3] overflow-hidden bg-[#0D1B2A]">
+              <div className="relative aspect-video overflow-hidden bg-[#0D1B2A]">
                 {post.imageUrl ? (
                   <Image
-                    src={`${post.imageUrl}?w=400&h=300&fit=crop&auto=format`}
+                    src={`${post.imageUrl}?w=800&auto=format`}
                     alt={post.imageAlt || post.title}
                     fill
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    className="object-cover"
                     sizes="(max-width: 768px) 100vw, 240px"
                   />
                 ) : (
@@ -68,7 +68,7 @@ export default function RelatedArticles({ posts }) {
                     </span>
                   </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1B2A]/60 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0D1B2A]/15 via-transparent to-transparent" />
               </div>
 
               {/* Content */}

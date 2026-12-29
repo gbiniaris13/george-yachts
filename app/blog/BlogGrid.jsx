@@ -81,12 +81,12 @@ function FeaturedCard({ post }) {
       <div className="blog-featured__image-wrap">
         {post.imageUrl && (
           <Image
-            src={`${post.imageUrl}?w=1200&h=700&fit=crop&auto=format`}
+            src={`${post.imageUrl}?w=1200&auto=format`}
             alt={post.imageAlt || `${post.title} - George Yachts Journal`}
             fill
             priority
             className="blog-featured__img"
-            sizes="100vw"
+            sizes="(max-width: 1024px) 100vw, 630px"
           />
         )}
         <div className="blog-featured__overlay" />
@@ -116,7 +116,7 @@ function BlogCard({ post }) {
       <div className="blog-card__image-wrap">
         {post.imageUrl ? (
           <Image
-            src={`${post.imageUrl}?w=600&h=750&fit=crop&auto=format`}
+            src={`${post.imageUrl}?w=900&auto=format`}
             alt={post.imageAlt || `${post.title} - luxury yacht charter Greece`}
             fill
             className="blog-card__img"
