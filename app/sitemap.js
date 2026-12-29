@@ -237,6 +237,26 @@ const staticRoutes = [
   // (legal-page consolidation), so it is dropped from the sitemap.
 ];
 
+// 2026-12-29 (George: the sitemap has to be up to date all the time). Until
+// today this file had no revalidate, so Next built it once per deploy and a
+// new article waited for the next deploy to be listed. Now it refreshes on
+// its own, at most five minutes behind Sanity. The dates do not move with it:
+// every <lastmod> still comes from the manifest or from a real edit.
+export const revalidate = 300;
+
+// A failed or empty Sanity answer must never shrink the live sitemap. While
+// the site is being built there is no earlier version, so the manifest
+// fallback below is used. On a live refresh the error is thrown instead, and
+// Next keeps serving the last good sitemap until Sanity answers again.
+const keepLastGoodSitemap = (error) => {
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.NEXT_PHASE !== "phase-production-build"
+  ) {
+    throw error;
+  }
+};
+
 export default async function sitemap() {
   // 2026-05-07 SEO fix — DROPPED the per-entry hreflang alternates.
   // Ahrefs flagged 37 "Hreflang to non-canonical" + 15 "Missing
@@ -280,6 +300,7 @@ export default async function sitemap() {
       `*[_type == "post" && defined(slug.current) && defined(publishedAt) && !(slug.current in $retired)]{ "slug": slug.current, _updatedAt }`,
       { retired: RETIRED_SLUGS }
     );
+    if (!posts?.length) throw new Error("Sanity returned no posts");
     blogEntries = posts.map((post) => ({
       url: `${BASE_URL}/blog/${post.slug}`,
       // Sanity always populates _updatedAt; the fallback is defensive
@@ -310,6 +331,7 @@ export default async function sitemap() {
     }));
   } catch (error) {
     console.error("Sitemap: failed to fetch blog posts", error);
+    keepLastGoodSitemap(error);
     // 2026-09-10 — never ship a sitemap with the journal missing. On 10
     // September Ahrefs recorded 486 URLs "removed from sitemap" and 515
     // "indexable but not in sitemap", and this catch is how: one failed
@@ -557,6 +579,7 @@ export default async function sitemap() {
         name, length, sleeps, cabins, weeklyRatePrice
       }`
     );
+    if (!yachts?.length) throw new Error("Sanity returned no yachts");
     yachtEntries = yachts.map((yacht) => {
       const imgs = Array.isArray(yacht.images)
         ? yacht.images.filter((u) => typeof u === "string" && u)
@@ -625,6 +648,7 @@ export default async function sitemap() {
     });
   } catch (error) {
     console.error("Sitemap: failed to fetch yachts", error);
+    keepLastGoodSitemap(error);
     // 2026-09-10 — same fallback as the journal above, for the same reason.
     // Without it a Sanity hiccup drops all 88 yacht pages from the sitemap
     // in one go. Images and videos are not reconstructed here; a URL with
