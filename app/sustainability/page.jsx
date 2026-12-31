@@ -88,8 +88,8 @@ export default function SustainabilityPage() {
                 sail.
               </li>
               <li style={{ fontFamily: "var(--gy-font-ui)", color: "rgba(248, 245, 240,0.8)" }}>
-                Offer every charter party refillable water on board in place of
-                single-use plastic bottles, where the yacht can provide it.
+                Advise every guest and every crew to choose refillable water
+                over single-use plastic bottles.
               </li>
               <li style={{ fontFamily: "var(--gy-font-ui)", color: "rgba(248, 245, 240,0.8)" }}>
                 Complete the pledge&apos;s GreenStep assessment within twelve
