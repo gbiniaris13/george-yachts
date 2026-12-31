@@ -301,3 +301,13 @@
   .cover img, .shot, .shot img, .miniplay { transition: none; }
   .cover:hover img, .shot:hover, .shot:hover img { transform: none; }
 }
+
+/* Spotify and Apple Podcasts, on /ask-george only (George, 29/12/2026). */
+.apps { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 22px 0 0; }
+.apps a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
+  border: 1px solid rgba(218, 161, 16, 0.55); border-radius: 999px;
+  font-family: var(--gy-font-ui); font-size: 14px; color: #F8F5F0; text-decoration: none;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+.apps a:hover, .apps a:focus-visible { background: #DAA110; color: #0D1B2A; }

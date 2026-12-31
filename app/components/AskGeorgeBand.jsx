@@ -17,6 +17,12 @@ import Link from "next/link";
 import { trackEvent } from "@/lib/analytics";
 import s from "./AskGeorgeBand.module.css";
 
+// The show's own pages in the two apps (George, 29/12/2026).
+const LISTEN = [
+  ["Spotify", "https://open.spotify.com/show/69L98ZNmAGZ1dLoK5lpM07"],
+  ["Apple Podcasts", "https://podcasts.apple.com/us/podcast/ask-george/id6848794488"],
+];
+
 const clock = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 const day = (iso) =>
   new Date(iso).toLocaleDateString("en-US", {
@@ -82,6 +88,15 @@ export default function AskGeorgeBand({ episodes = [], page = false }) {
             What careful clients ask me before a week on a crewed yacht in
             Greece. I answer it myself, in about ten minutes.
           </p>
+          {page && (
+            <p className={s.apps}>
+              {LISTEN.map(([app, href]) => (
+                <a key={app} href={href} target="_blank" rel="noopener" onClick={() => trackEvent("podcast_app", { app })}>
+                  Listen on {app}
+                </a>
+              ))}
+            </p>
+          )}
         </header>
 
         <div className={s.theatre}>

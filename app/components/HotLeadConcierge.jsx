@@ -13,6 +13,7 @@
 //   1. WhatsApp George with a prefilled message about THIS yacht
 //   2. Leave one field (email) and George reaches out personally
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { collectVisitorContext } from "@/lib/visitorContext";
 import FormVisitNote from "@/app/components/FormVisitNote";
 import { REQUIRED_NOTE, SEND_FAILED_MESSAGE, firstContactError } from "@/lib/requiredContact";
@@ -45,9 +46,22 @@ export default function HotLeadConcierge({ signal }) {
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
   const shownRef = useRef(false);
+  const [listening, setListening] = useState(false);
+
+  // 2026-12-29, George: the card never opens over an episode. The players say
+  // so on the press ("gy:film-open"); if the card is already out it steps
+  // aside, with whatever was typed in it kept, and it stays away until the
+  // next page.
+  useEffect(() => {
+    const onFilm = () => setListening(true);
+    window.addEventListener("gy:film-open", onFilm);
+    return () => window.removeEventListener("gy:film-open", onFilm);
+  }, []);
+  const pathname = usePathname();
+  useEffect(() => setListening(false), [pathname]);
 
   useEffect(() => {
-    if (!signal) return;
+    if (!signal || listening) return;
     if (shownRef.current) return;
     // 2026-08-30, George from his phone: the card slid in mid-scroll and
     // sat on top of the close button of whatever he was reading. Mobile
@@ -67,9 +81,9 @@ export default function HotLeadConcierge({ signal }) {
     // A breath after the signal, never mid-scroll jank.
     const t = setTimeout(() => setOpen(true), 1200);
     return () => clearTimeout(t);
-  }, [signal]);
+  }, [signal, listening]);
 
-  if (!open) return null;
+  if (!open || listening) return null;
 
   const waMsg = yacht
     ? `Hi George, I am looking at ${yacht} on your site. Could you tell me about availability and the week it does best?`
