@@ -118,6 +118,34 @@ const NAV_SECTIONS = [
 
 const BRIEF_GEORGE = { label: "Brief George", href: "/inquiry" };
 
+// 2027-01-02, George: the client app is on Google Play and the masthead says
+// so, top right. The file is Google's own badge, byte for byte
+// (play.google.com/intl/en_us/badges). Its transparent edge IS the clear space
+// Google asks for, so the picture is never cropped: of the 646 x 250 file the
+// badge itself is 564 x 168, which draws 33.6px tall at 50 and 30.9px at 46
+// (Google's floor is 28). width/height are fixed so nothing moves on load.
+// The App Store badge, once Apple approves, is a second <a> in this group.
+function StoreBadges({ className, height }) {
+  return (
+    <div className={`gy-store-badges ${className}`}>
+      <a
+        href="https://play.google.com/store/apps/details?id=com.georgeyachts.app"
+        target="_blank"
+        rel="noopener"
+        className="gy-play-badge"
+      >
+        <img
+          src="/images/badges/get-it-on-google-play.png"
+          alt="Get it on Google Play"
+          width={Math.round((height * 646) / 250)}
+          height={height}
+          decoding="async"
+        />
+      </a>
+    </div>
+  );
+}
+
 // Shared text style for every nav label — Switzer 11 px ALL CAPS
 // 0.15em tracking per Boss spec.
 const navLabelStyle = {
@@ -356,6 +384,10 @@ export default function NavDrawerSystem() {
             <Menu className="gy-goldstroke" style={{ width: 22, height: 22 }} />
           </button>
 
+          {/* PHONE: the bar holds only the hamburger, so the badge has the
+              room to sit beside it, on the same centre line. */}
+          <StoreBadges className="gy-store-badges--phone" height={46} />
+
           {/* DESKTOP, left cluster: CHARTER + EXPLORE GREECE */}
           <div className="hidden md:flex items-center gap-4 lg:gap-10">
             <NavItem section={NAV_SECTIONS[0]} anchor="left" isOpen={openDesktop === NAV_SECTIONS[0].label} onEnter={() => setOpenDesktop(NAV_SECTIONS[0].label)} onLeave={() => setOpenDesktop(null)} />
@@ -444,6 +476,7 @@ export default function NavDrawerSystem() {
             >
               {BRIEF_GEORGE.label} →
             </Link>
+            <StoreBadges className="gy-store-badges--desk" height={50} />
           </div>
 
           {/* Currency switcher removed 2026-05-08, Boss directive
@@ -667,6 +700,27 @@ export default function NavDrawerSystem() {
       </div>
 
       <style jsx global>{`
+        /* Store badges. Phone: beside the hamburger, from 360px up; below
+           that the longer Back labels ("The Journal") reach it. Desktop: last in the
+           row, from 1140px up; below that the menu has no room to give. */
+        .gy-store-badges { display: none; align-items: center; flex-shrink: 0; }
+        .gy-play-badge { display: block; line-height: 0; }
+        .gy-play-badge img { display: block; max-width: none; }
+        @media (min-width: 360px) and (max-width: 767.98px) {
+          .gy-store-badges--phone {
+            display: flex;
+            position: absolute;
+            top: 11px;
+            right: 44px;
+            z-index: 35;
+          }
+        }
+        @media (min-width: 1140px) {
+          /* -8px each side: the file carries 8px of its own clear space, so
+             the badge, not its empty edge, lines up with the row. */
+          .gy-store-badges--desk { display: flex; margin: 0 -8px; }
+        }
+
         /* 2026-08-22 — the hover states CHARTER / EXPLORE GREECE /
            JOURNAL / ABOUT turned flat mustard; George named them one
            by one. Same metal as everything else. */
