@@ -61,6 +61,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import LogoLockup from "./LogoLockup";
+import StoreBadges from "./StoreBadges";
 
 const HERO_VIDEO_BASE = "/videos/hero-loop";
 
@@ -329,7 +330,7 @@ export default function VideoSection() {
 
       {/* Content */}
       <div
-        className="relative z-10 flex h-full w-full items-center justify-center px-6 md:px-10 pt-6 md:pt-20"
+        className="gy-hero__content relative z-10 flex h-full w-full items-center justify-center px-6 md:px-10 pt-6 md:pt-20"
         style={{
           opacity: revealed ? 1 : 0,
           transition: "opacity 800ms cubic-bezier(0.2, 0.8, 0.2, 1)",
@@ -352,7 +353,7 @@ export default function VideoSection() {
           {/* 2026-08-22: display lives in the classes only. The old inline
               display:flex outranked md:hidden (inline style beats any class),
               which is how a second logo turned up on desktop. */}
-          <div className="flex justify-center md:hidden" style={{ marginBottom: 26 }}>
+          <div className="gy-hero__mark flex justify-center md:hidden" style={{ marginBottom: 26 }}>
             <LogoLockup
               imgWidth="min(232px, 60vw)"
               gap={9}
@@ -543,6 +544,7 @@ export default function VideoSection() {
               <span className="gy-goldtext">Get yachts and prices</span>
             </a>
           </div>
+          <StoreBadges className="gy-store-badges--hero" height={60} />
           <p
             className="gy-hero-reply"
             style={{
@@ -620,6 +622,23 @@ export default function VideoSection() {
           .gy-hero-chevron {
             display: none !important;
           }
+        }
+        /* 2027-01-02 (George): on the phone the store badge sits under the two
+           buttons. The row needs 54px: the hero gives them from its own air,
+           and on a short screen it grows instead of cutting anything off. */
+        @media (max-width: 767.98px) {
+          .gy-hero .gy-store-badges--hero { display: flex; justify-content: center; margin: 8px 0 -4px; }
+          .gy-hero { height: auto !important; min-height: 100svh; display: flex; }
+          .gy-hero .gy-hero__content { height: auto; padding-top: 40px; padding-bottom: 103px; }
+          .gy-hero .gy-hero__mark { margin-bottom: 18px !important; }
+        }
+        /* On the shorter phones the mark and the headline give a few pixels,
+           so the row stays above the WhatsApp button. svh, not a height query:
+           it does not change when the browser's own bar slides away. */
+        @media (max-width: 600px) {
+          .gy-hero .gy-hero-cta-row { margin-top: clamp(16px, calc(16px + (100svh - 690px) * 0.4), 26px) !important; }
+          .gy-hero .gy-hero__mark img { width: clamp(196px, calc(196px + (100svh - 690px) * 1.5), min(232px, 60vw)) !important; height: auto !important; }
+          .gy-hero .gy-hero-headline { font-size: clamp(34px, calc(34px + (100svh - 690px) * 0.17), 38px) !important; }
         }
         /* 2026-12-06 (George): on the phone the gold eyebrow sat on the
            yacht in the film and could not be read. A soft navy veil behind

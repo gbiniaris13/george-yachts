@@ -9,6 +9,7 @@ import Image from "next/image";
 import PressStrip from "./PressStrip";
 import useNearViewport from "./useNearViewport";
 import LogoLockup from "./LogoLockup";
+import StoreBadges from "./StoreBadges";
 
 // SD-3: lazy ambient for the footer sunset. Same element, same poster,
 // same styling - the sources simply do not exist in the DOM until the
@@ -443,6 +444,7 @@ const Footer = () => {
               />
             </Link>
 
+            <StoreBadges className="gy-store-badges--foot" height={60} />
             {/* Social Icons */}
             <div className="flex items-center gap-4 mb-8">
               <a
